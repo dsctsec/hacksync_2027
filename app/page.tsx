@@ -8,12 +8,17 @@ import FAQSection from "./components/FAQSection";
 import StatsSection from "./components/StatsSection";
 import GallerySection from "./components/GallerySection";
 import Footer from "./components/Footer";
+import IntroVideo from "./components/IntroVideo";
 
 export default function Home() {
   return (
-    <div className="relative flex-1 w-full flex flex-col justify-between min-h-screen bg-transparent select-none">
-      {/* Floating Pill Navigation */}
-      <Navbar />
+    <>
+      {/* Cinematic Marvel Intro Video on First Entry */}
+      <IntroVideo />
+
+      <div className="relative flex-1 w-full flex flex-col justify-between min-h-screen bg-transparent select-none">
+        {/* Floating Pill Navigation */}
+        <Navbar />
 
       <main className="relative flex-1 w-full flex flex-col bg-transparent">
         {/* 1. Hero Section with Kinetic Obys Typography & Countdown */}
@@ -44,5 +49,6 @@ export default function Home() {
       {/* 9. HackSync 2.0 Footer with Doom Mask & GDG TSEC Emblem */}
       <Footer />
     </div>
+    </>
   );
 }

@@ -38,7 +38,9 @@ const STATS = [
 
 export default function StatsSection() {
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const greenLayerRef = useRef<HTMLDivElement>(null);
+  const outerGreenRef = useRef<HTMLDivElement>(null);
+  const middleBlackRef = useRef<HTMLDivElement>(null);
+  const innerGreenRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const cardsContainerRef = useRef<HTMLDivElement>(null);
 
@@ -49,16 +51,23 @@ export default function StatsSection() {
     ).matches;
 
     if (prefersReducedMotion) {
-      if (greenLayerRef.current) {
-        greenLayerRef.current.style.clipPath = "none";
-      }
+      if (outerGreenRef.current) outerGreenRef.current.style.display = "none";
+      if (middleBlackRef.current) middleBlackRef.current.style.display = "none";
+      if (innerGreenRef.current) innerGreenRef.current.style.clipPath = "none";
       if (headerRef.current) headerRef.current.style.opacity = "1";
       if (cardsContainerRef.current) cardsContainerRef.current.style.opacity = "1";
       return;
     }
 
     const ctx = gsap.context(() => {
-      if (!wrapperRef.current || !greenLayerRef.current) return;
+      if (
+        !wrapperRef.current ||
+        !outerGreenRef.current ||
+        !middleBlackRef.current ||
+        !innerGreenRef.current
+      ) {
+        return;
+      }
 
       // Calculate exact distance to furthest viewport corner dynamically
       const getFinalRadius = () => {
@@ -70,70 +79,134 @@ export default function StatsSection() {
 
       let finalRadius = getFinalRadius();
 
+      // State object tracking radii of all 3 concentric circles
+      const circleState = {
+        r1: 0, // Outer green circle radius
+        r2: 0, // Middle black circle radius
+        r3: 0, // Inner green circle radius
+      };
+
+      // Synchronize clipPath on all 3 DOM layers (0 React re-renders, 60/120fps)
+      const updateClips = () => {
+        if (outerGreenRef.current) {
+          outerGreenRef.current.style.clipPath = `circle(${circleState.r1}px at 50% 50%)`;
+        }
+        if (middleBlackRef.current) {
+          middleBlackRef.current.style.clipPath = `circle(${circleState.r2}px at 50% 50%)`;
+        }
+        if (innerGreenRef.current) {
+          innerGreenRef.current.style.clipPath = `circle(${circleState.r3}px at 50% 50%)`;
+        }
+      };
+
+      // Set initial clip-paths: 0px at center
+      updateClips();
+
       const handleResize = () => {
         finalRadius = getFinalRadius();
+        updateClips();
         ScrollTrigger.refresh();
       };
       window.addEventListener("resize", handleResize);
 
-      const circleState = { radius: 0 };
-
-      // Set initial clip-path: 0px radius at viewport center
-      greenLayerRef.current.style.clipPath = "circle(0px at 50% 50%)";
-
       // Scrubbed ScrollTrigger timeline pinned at FAQ-to-Stats boundary
+      // 4.8x viewport scroll runway gives generous, relaxed room for the majestic concentric ripple
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: wrapperRef.current,
           start: "top top",
-          end: () => `+=${Math.round(window.innerHeight * 1.6)}`,
+          end: () => `+=${Math.round(window.innerHeight * 4.8)}`,
           pin: true,
           pinSpacing: true,
-          scrub: 0.8,
+          scrub: 1.2,
           anticipatePin: 1,
           invalidateOnRefresh: true,
         },
+        onUpdate: updateClips,
       });
 
-      // Total timeline normalized duration: 2.0s
-      // 0.00 -> 0.20: Phase 2 - Tiny solid green circle appears cleanly at center (0px -> 16px)
+      // =========================================================================
+      // CHOREOGRAPHED CONCENTRIC CIRCLE SEQUENCE:
+      // DARK WEBSITE -> OUTER GREEN -> MIDDLE BLACK -> INNER GREEN -> FULL STATS
+      // Total normalized timeline: ~4.6s (slowed down and smoothed for cinematic elegance)
+      // =========================================================================
+
+      // PHASE A: Outer Green Circle appears & expands
+      // 0.00 -> 0.35: Tiny solid green circle appears cleanly at center (0px -> 18px)
       tl.to(
         circleState,
         {
-          radius: 16,
-          duration: 0.2,
+          r1: 18,
+          duration: 0.35,
           ease: "power1.out",
-          onUpdate: () => {
-            if (greenLayerRef.current) {
-              greenLayerRef.current.style.clipPath = `circle(${circleState.radius}px at 50% 50%)`;
-            }
-          },
         },
         0
       )
-        // 0.20 -> 1.25: Phase 3 - Smooth continuous expansion to engulf entire viewport
+        // 0.35 -> 2.45: Outer green circle expands steadily across viewport
         .to(
           circleState,
           {
-            radius: () => finalRadius,
-            duration: 1.05,
-            ease: "power2.inOut",
-            onUpdate: () => {
-              if (greenLayerRef.current) {
-                greenLayerRef.current.style.clipPath = `circle(${circleState.radius}px at 50% 50%)`;
-              }
-            },
+            r1: () => Math.round(finalRadius * 1.35),
+            duration: 2.10,
+            ease: "power1.inOut",
           },
-          0.2
+          0.35
         )
-        // 1.05 -> 1.45: Phase 4 - Stats Header emerges smoothly as circle covers viewport
+
+        // PHASE B: Middle Black Circle appears & expands over the Green Circle
+        // 0.70 -> 0.95: Black circle appears as a dot at the exact same center
+        .to(
+          circleState,
+          {
+            r2: 16,
+            duration: 0.25,
+            ease: "power1.out",
+          },
+          0.70
+        )
+        // 0.95 -> 2.95: Black circle expands over green, forming a prominent green ring
+        .to(
+          circleState,
+          {
+            r2: () => Math.round(finalRadius * 1.2),
+            duration: 2.00,
+            ease: "power1.inOut",
+          },
+          0.95
+        )
+
+        // PHASE C: Inner Green Circle appears & expands over the Black Circle
+        // 1.35 -> 1.60: Inner green circle appears as a dot at the exact same center
+        .to(
+          circleState,
+          {
+            r3: 16,
+            duration: 0.25,
+            ease: "power1.out",
+          },
+          1.35
+        )
+        // 1.60 -> 3.50: Inner green circle expands steadily, forming a dark ring between it & outer green,
+        // and eventually covers all 4 corners of the viewport completely.
+        .to(
+          circleState,
+          {
+            r3: () => finalRadius,
+            duration: 1.90,
+            ease: "power1.inOut",
+          },
+          1.60
+        )
+
+        // PHASE D: Stats Content Reveal
+        // 3.25 -> 3.80: Stats Header emerges smoothly as inner circle covers viewport
         .fromTo(
           headerRef.current,
           { opacity: 0, y: 30 },
-          { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" },
-          1.05
+          { opacity: 1, y: 0, duration: 0.55, ease: "power2.out" },
+          3.25
         )
-        // 1.15 -> 1.55: Phase 4 - 4 Stat Cards emerge with coordinated stagger
+        // 3.45 -> 4.05: 4 Stat Cards emerge with coordinated stagger
         .fromTo(
           ".portal-stat-card",
           { opacity: 0, y: 35, scale: 0.94 },
@@ -141,14 +214,14 @@ export default function StatsSection() {
             opacity: 1,
             y: 0,
             scale: 1,
-            stagger: 0.07,
-            duration: 0.4,
+            stagger: 0.1,
+            duration: 0.55,
             ease: "power2.out",
           },
-          1.15
+          3.45
         )
-        // 1.55 -> 2.00: Phase 4.5 - Pinned Hold State allowing user to read Stats before unpinning
-        .to({}, { duration: 0.45 }, 1.55);
+        // 4.05 -> 4.60: Pinned Hold State allowing user to read Stats before unpinning
+        .to({}, { duration: 0.55 }, 4.05);
 
       return () => {
         window.removeEventListener("resize", handleResize);
@@ -171,14 +244,46 @@ export default function StatsSection() {
       */}
       <div className="relative w-full h-screen min-h-[100svh] flex items-center justify-center overflow-hidden bg-transparent">
         {/* 
-          Expanding Green Circle Layer:
-          Clipped with a vector circle centered at 50% 50%.
-          Uses the exact background gradient of the Stats section.
+          CONCENTRIC CIRCLE LAYERS (Stacked from back to front):
+          1. Outer Green Circle Layer (z-10)
+          2. Middle Black Circle Layer (z-20)
+          3. Inner Green Circle Layer with Stats Content (z-30)
+          All 3 layers share the exact center (50% 50%) via vector clip-path.
         */}
+
+        {/* Layer 1: Outer Expanding Green Circle */}
         <div
-          ref={greenLayerRef}
+          ref={outerGreenRef}
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full bg-gradient-to-b from-[#00d680] via-[#00ff9c] to-[#00bf72] pointer-events-none"
+          style={{
+            zIndex: 10,
+            clipPath: "circle(0px at 50% 50%)",
+            willChange: "clip-path",
+          }}
+        />
+
+        {/* Layer 2: Middle Expanding Black Circle */}
+        <div
+          ref={middleBlackRef}
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full bg-black pointer-events-none"
+          style={{
+            zIndex: 20,
+            clipPath: "circle(0px at 50% 50%)",
+            willChange: "clip-path",
+          }}
+        />
+
+        {/* Layer 3: Inner Expanding Green Circle & Stats Section Content */}
+        <div
+          ref={innerGreenRef}
           className="absolute inset-0 w-full h-full bg-gradient-to-b from-[#00d680] via-[#00ff9c] to-[#00bf72] text-black overflow-hidden flex flex-col justify-center items-center px-4 sm:px-6 lg:px-8 py-4 sm:py-8"
-          style={{ clipPath: "circle(0px at 50% 50%)" }}
+          style={{
+            zIndex: 30,
+            clipPath: "circle(0px at 50% 50%)",
+            willChange: "clip-path",
+          }}
         >
           {/* Top and bottom subtle inner depth shadows */}
           <div className="absolute top-0 left-0 right-0 h-10 bg-gradient-to-b from-black/20 to-transparent pointer-events-none" />

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import { Menu, X, ArrowUpRight, Film } from "lucide-react";
 
 const NAV_LINKS = [
   { name: "Home", href: "#home" },
@@ -40,13 +40,18 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const handlePlayIntro = () => {
+    setMobileMenuOpen(false);
+    window.dispatchEvent(new CustomEvent("hacksync-play-intro"));
+  };
+
   return (
     <>
       <header
-        className={`fixed z-50 top-4 left-1/2 -translate-x-1/2 w-[95%] max-w-6xl rounded-full border transition-all duration-300 ${
+        className={`fixed z-50 top-4 left-1/2 -translate-x-1/2 w-[95%] max-w-6xl rounded-full transition-all duration-300 bg-transparent ${
           isScrolled
-            ? "bg-black/80 backdrop-blur-2xl border-emerald-500/30 shadow-[0_0_30px_rgba(0,255,156,0.18)] py-2 px-4 md:px-6"
-            : "bg-black/50 backdrop-blur-xl border-emerald-900/30 shadow-[0_0_20px_rgba(0,255,156,0.08)] py-2.5 px-4 md:px-6"
+            ? "border border-emerald-500/30 py-2 px-4 md:px-6"
+            : "border border-emerald-900/30 py-2.5 px-4 md:px-6"
         }`}
       >
         <div className="flex items-center justify-between">
@@ -55,7 +60,7 @@ export default function Navbar() {
             href="#home"
             className="flex items-center gap-2.5 group cursor-pointer"
           >
-            <div className="relative w-8 h-8 rounded-full border border-emerald-500/40 bg-black/60 flex items-center justify-center shadow-[0_0_12px_rgba(0,255,156,0.25)] group-hover:scale-105 group-hover:border-emerald-400 transition-all duration-300 overflow-hidden">
+            <div className="relative w-8 h-8 rounded-full border border-emerald-500/40 bg-transparent flex items-center justify-center shadow-[0_0_12px_rgba(0,255,156,0.25)] group-hover:scale-105 group-hover:border-emerald-400 transition-all duration-300 overflow-hidden">
               <span className="text-xs font-mono font-extrabold text-[#00ff9c] tracking-tighter">
                 HS
               </span>
@@ -72,7 +77,7 @@ export default function Navbar() {
           </a>
 
           {/* Desktop Nav Links */}
-          <nav className="hidden lg:flex items-center gap-1 bg-black/40 border border-emerald-950/40 rounded-full px-2 py-1">
+          <nav className="hidden lg:flex items-center gap-1 bg-transparent border border-emerald-950/40 rounded-full px-2 py-1">
             {NAV_LINKS.map((link) => {
               const isActive = activeSection === link.href.substring(1);
               return (
@@ -91,8 +96,18 @@ export default function Navbar() {
             })}
           </nav>
 
-          {/* Right Action: Devfolio Apply / Terminal Indicator */}
-          <div className="hidden sm:flex items-center gap-3">
+          {/* Right Action: Intro Replay & Devfolio Apply */}
+          <div className="hidden sm:flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={handlePlayIntro}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/20 bg-transparent hover:border-emerald-500/40 hover:bg-emerald-950/30 text-zinc-300 hover:text-[#00ff9c] text-xs font-mono uppercase tracking-wider transition-all duration-300 shadow-sm"
+              title="Play Marvel Cinematic Intro"
+            >
+              <Film className="w-3.5 h-3.5 text-[#00ff9c]" />
+              <span>Intro</span>
+            </button>
+
             <a
               href="https://apply.devfolio.co"
               target="_blank"
@@ -108,7 +123,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden relative p-2 rounded-full border border-emerald-900/50 bg-black/60 text-zinc-300 hover:text-[#00ff9c] hover:border-emerald-500/50 transition-colors"
+            className="lg:hidden relative p-2 rounded-full border border-emerald-900/50 bg-transparent text-zinc-300 hover:text-[#00ff9c] hover:border-emerald-500/50 transition-colors"
             aria-label="Toggle menu"
           >
             {mobileMenuOpen ? (

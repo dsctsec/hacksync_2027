@@ -47,58 +47,76 @@ export default function HeroSection() {
     return () => clearInterval(interval);
   }, []);
 
-  // Obys Format Kinetic Typography Reveal
+  // Obys Format Kinetic Typography Reveal (coordinated with Intro Video)
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
+    let played = false;
 
-      tl.from(".hero-badge", {
-        opacity: 0,
-        y: -20,
-        duration: 1,
-        delay: 0.2,
-      })
-        .from(
-          ".hero-line",
-          {
-            yPercent: 120,
-            opacity: 0,
-            duration: 1.2,
-            stagger: 0.15,
-            skewY: 3,
-          },
-          "-=0.6"
-        )
-        .from(
-          subtextRef.current,
-          {
-            opacity: 0,
-            y: 20,
-            duration: 1,
-          },
-          "-=0.7"
-        )
-        .from(
-          countdownRef.current,
-          {
-            opacity: 0,
-            scale: 0.95,
-            duration: 1,
-          },
-          "-=0.6"
-        )
-        .from(
-          actionsRef.current,
-          {
-            opacity: 0,
-            y: 25,
-            duration: 0.9,
-          },
-          "-=0.6"
-        );
-    }, containerRef);
+    const playHeroAnimation = () => {
+      if (played) return;
+      played = true;
 
-    return () => ctx.revert();
+      const ctx = gsap.context(() => {
+        const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
+
+        tl.from(".hero-badge", {
+          opacity: 0,
+          y: -20,
+          duration: 1,
+          delay: 0.1,
+        })
+          .from(
+            ".hero-line",
+            {
+              yPercent: 120,
+              opacity: 0,
+              duration: 1.2,
+              stagger: 0.15,
+              skewY: 3,
+            },
+            "-=0.6"
+          )
+          .from(
+            subtextRef.current,
+            {
+              opacity: 0,
+              y: 20,
+              duration: 1,
+            },
+            "-=0.7"
+          )
+          .from(
+            countdownRef.current,
+            {
+              opacity: 0,
+              scale: 0.95,
+              duration: 1,
+            },
+            "-=0.6"
+          )
+          .from(
+            actionsRef.current,
+            {
+              opacity: 0,
+              y: 25,
+              duration: 0.9,
+            },
+            "-=0.6"
+          );
+      }, containerRef);
+
+      return ctx;
+    };
+
+    // If intro was already completed, run immediately
+    if (typeof window !== "undefined" && (window as unknown as { __hacksync_intro_done?: boolean }).__hacksync_intro_done) {
+      playHeroAnimation();
+    } else {
+      window.addEventListener("hacksync-intro-complete", playHeroAnimation);
+    }
+
+    return () => {
+      window.removeEventListener("hacksync-intro-complete", playHeroAnimation);
+    };
   }, []);
 
   // Interactive Mouse Parallax for Doctor Doom Hero Background Image
