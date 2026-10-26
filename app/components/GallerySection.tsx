@@ -63,9 +63,11 @@ const CHARACTERS = [
 
 export default function GallerySection() {
   const sectionRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [activeSlide, setActiveSlide] = useState(0);
-  const [progressVal, setProgressVal] = useState(0);
+  const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const imageRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const contentRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const progressBarRef = useRef<HTMLDivElement>(null);
+  const activeSlideTextRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     // Respect reduced motion preferences
@@ -79,20 +81,56 @@ export default function GallerySection() {
 
     const ctx = gsap.context(() => {
       const section = sectionRef.current;
-      const track = trackRef.current;
-      if (!section || !track) return;
+      if (!section) return;
 
-      // Exact horizontal travel: distance needed to move all full-screen slides into view
-      const getScrollAmount = () => {
-        return Math.max(0, track.scrollWidth - window.innerWidth);
-      };
+      const totalSlides = CHARACTERS.length;
+      if (totalSlides <= 1) return;
 
-      // Pinned Horizontal Scrubbed Timeline
+      // 1. Initial GSAP state initialization:
+      // Slide 0 starts at xPercent: 0 (visible base layer).
+      // Subsequent slides (1, 2, ...) start staged offscreen to the right at xPercent: 100.
+      slideRefs.current.forEach((slide, idx) => {
+        if (!slide) return;
+        if (idx === 0) {
+          gsap.set(slide, { xPercent: 0 });
+        } else {
+          gsap.set(slide, { xPercent: 100 });
+        }
+      });
+
+      // Photographs initial states:
+      imageRefs.current.forEach((img, idx) => {
+        if (!img) return;
+        if (idx === 0) {
+          gsap.set(img, { xPercent: 0, scale: 1.0 });
+        } else {
+          gsap.set(img, { xPercent: -10, scale: 1.08 });
+        }
+      });
+
+      // Dossier contents initial states:
+      contentRefs.current.forEach((cnt, idx) => {
+        if (!cnt) return;
+        if (idx === 0) {
+          gsap.set(cnt, { x: 0, opacity: 1 });
+        } else {
+          gsap.set(cnt, { x: 60, opacity: 0 });
+        }
+      });
+
+      const stepDuration = 1.0;
+      const pauseDuration = 0.25;
+      const stepTotal = stepDuration + pauseDuration;
+      const totalTimelineDuration = (totalSlides - 1) * stepTotal;
+
+      // 2. Pinned Scrubbed ScrollTrigger Timeline:
+      // Pinned stage with smooth scrubbing across all transitions.
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
           start: "top top",
-          end: () => `+=${getScrollAmount() + Math.round(window.innerHeight * 0.4)}`,
+          end: () =>
+            `+=${Math.round(window.innerHeight * ((totalSlides - 1) * 1.35 + 0.5))}`,
           pin: true,
           pinSpacing: true,
           scrub: 0.8,
@@ -100,69 +138,117 @@ export default function GallerySection() {
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             const p = self.progress;
-            setProgressVal(p);
-            const slideIdx = Math.min(
-              CHARACTERS.length - 1,
-              Math.floor(p * CHARACTERS.length)
-            );
-            setActiveSlide(slideIdx);
+
+            // Update progress track DOM directly (no React re-renders)
+            if (progressBarRef.current) {
+              const pct = Math.max(
+                15,
+                Math.min(
+                  100,
+                  ((p * (totalSlides - 1) + 1) / totalSlides) * 100
+                )
+              );
+              progressBarRef.current.style.width = `${pct}%`;
+            }
+
+            // Update active slide counter DOM directly (no React re-renders)
+            if (activeSlideTextRef.current) {
+              const virtualTime = p * totalTimelineDuration;
+              let currentIdx = 0;
+              for (let i = 1; i < totalSlides; i++) {
+                const transitionMidpoint =
+                  (i - 1) * stepTotal + stepDuration * 0.5;
+                if (virtualTime >= transitionMidpoint) {
+                  currentIdx = i;
+                }
+              }
+              activeSlideTextRef.current.textContent = `0${currentIdx + 1}`;
+            }
           },
         },
       });
 
-      // 1. Horizontal track movement: moves full-screen slides from first to last
-      tl.to(track, {
-        x: () => -getScrollAmount(),
-        ease: "none",
-        duration: 1,
-      });
+      // 3. Construct overlapping transition sequence
+      for (let i = 1; i < totalSlides; i++) {
+        const startTime = (i - 1) * stepTotal;
+        const prevIdx = i - 1;
+        const currentSlide = slideRefs.current[i];
+        const currentImage = imageRefs.current[i];
+        const currentContent = contentRefs.current[i];
+        const prevImage = imageRefs.current[prevIdx];
+        const prevContent = contentRefs.current[prevIdx];
 
-      // 2. Layered internal parallax & scaling for every full-screen photograph
-      const slides = gsap.utils.toArray<HTMLElement>(".fullscreen-gallery-slide");
-      slides.forEach((slide) => {
-        const image = slide.querySelector<HTMLElement>(".fullscreen-parallax-image");
-        const content = slide.querySelector<HTMLElement>(".fullscreen-dossier-content");
-
-        if (image) {
-          // Counter-parallax: image shifts horizontally inside its full-bleed frame
-          gsap.fromTo(
-            image,
-            { xPercent: 12, scale: 1.12 },
+        // Outgoing photograph: recedes gently in depth (scale 1.0 -> 0.96, slight left drift)
+        // Remains visible underneath until covered by the incoming layer.
+        if (prevImage) {
+          tl.to(
+            prevImage,
             {
-              xPercent: -12,
-              scale: 1.02,
+              scale: 0.96,
+              xPercent: -4,
               ease: "none",
-              scrollTrigger: {
-                trigger: slide,
-                containerAnimation: tl,
-                start: "left right",
-                end: "right left",
-                scrub: true,
-              },
-            }
+              duration: stepDuration,
+            },
+            startTime
           );
         }
 
-        if (content) {
-          // Subtle layered text offset
-          gsap.fromTo(
-            content,
-            { x: 40, opacity: 0.75 },
+        // Outgoing dossier typography: dims and shifts softly
+        if (prevContent) {
+          tl.to(
+            prevContent,
             {
+              opacity: 0.25,
               x: -40,
-              opacity: 1,
               ease: "none",
-              scrollTrigger: {
-                trigger: slide,
-                containerAnimation: tl,
-                start: "left right",
-                end: "right left",
-                scrub: true,
-              },
-            }
+              duration: stepDuration * 0.8,
+            },
+            startTime
           );
         }
-      });
+
+        // Incoming slide: slides from right (xPercent: 100 -> 0) directly covering the previous slide
+        // With higher z-index, it visibly layers on top of the outgoing photograph.
+        if (currentSlide) {
+          tl.to(
+            currentSlide,
+            {
+              xPercent: 0,
+              ease: "none",
+              duration: stepDuration,
+            },
+            startTime
+          );
+        }
+
+        // Incoming photograph: counter-parallax inside its frame + gentle settling scale
+        if (currentImage) {
+          tl.to(
+            currentImage,
+            {
+              xPercent: 0,
+              scale: 1.0,
+              ease: "none",
+              duration: stepDuration,
+            },
+            startTime
+          );
+        }
+
+        // Incoming dossier typography: slides in with smooth opacity
+        if (currentContent) {
+          tl.to(
+            currentContent,
+            {
+              x: 0,
+              opacity: 1,
+              ease: "power2.out",
+              duration: stepDuration * 0.85,
+            },
+            startTime + 0.15
+          );
+        }
+      }
 
       const handleResize = () => {
         ScrollTrigger.refresh();
@@ -188,9 +274,8 @@ export default function GallerySection() {
         Occupies 100vw and 100vh with NO card borders, NO card padding, NO outer gutters.
       */}
       <div className="relative w-full h-full overflow-hidden">
-        
         {/* Floating Top HUD Header Overlay (Fixed on stage above images) */}
-        <div className="absolute top-0 left-0 right-0 z-30 pointer-events-none pt-20 sm:pt-24 px-4 sm:px-8 md:px-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div className="absolute top-0 left-0 right-0 z-50 pointer-events-none pt-20 sm:pt-24 px-4 sm:px-8 md:px-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="pointer-events-auto">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-emerald-500/40 bg-black/60 backdrop-blur-xl mb-2 shadow-[0_0_15px_rgba(0,255,156,0.15)]">
               <Eye className="w-3.5 h-3.5 text-[#00ff9c]" />
@@ -211,7 +296,12 @@ export default function GallerySection() {
           <div className="pointer-events-auto flex items-center gap-4 sm:gap-6 self-end sm:self-center">
             <div className="flex flex-col items-end">
               <div className="flex items-center gap-2 text-xs sm:text-sm font-mono font-black text-white tracking-widest drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
-                <span className="text-[#00ff9c] text-sm sm:text-base">0{activeSlide + 1}</span>
+                <span
+                  ref={activeSlideTextRef}
+                  className="text-[#00ff9c] text-sm sm:text-base font-bold"
+                >
+                  01
+                </span>
                 <span className="text-zinc-500">/</span>
                 <span className="text-zinc-400">0{CHARACTERS.length}</span>
               </div>
@@ -219,39 +309,52 @@ export default function GallerySection() {
               {/* Glowing Dynamic Progress Track */}
               <div className="w-24 sm:w-36 h-1.5 bg-zinc-900/90 rounded-full overflow-hidden mt-1.5 border border-white/10 backdrop-blur-md shadow-inner">
                 <div
+                  ref={progressBarRef}
                   className="h-full bg-gradient-to-r from-[#00d680] via-[#00ff9c] to-emerald-400 rounded-full transition-all duration-75 shadow-[0_0_10px_#00ff9c]"
-                  style={{
-                    width: `${Math.max(15, Math.min(100, ((progressVal * (CHARACTERS.length - 1) + 1) / CHARACTERS.length) * 100))}%`,
-                  }}
+                  style={{ width: "25%" }}
                 />
               </div>
             </div>
 
             <div className="hidden md:flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/15 bg-black/60 backdrop-blur-xl text-[10px] font-mono uppercase text-zinc-300 tracking-wider shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
-              <Compass className="w-3.5 h-3.5 text-[#00ff9c] animate-spin" style={{ animationDuration: "12s" }} />
-              <span>SCROLL HORIZONTALLY</span>
+              <Compass
+                className="w-3.5 h-3.5 text-[#00ff9c] animate-spin"
+                style={{ animationDuration: "12s" }}
+              />
+              <span>CINEMATIC OVERLAY</span>
             </div>
           </div>
         </div>
 
         {/* 
-          Full-Screen Horizontal Track:
-          Every slide is 100vw x 100vh, full bleed, seamless without cards or gutters.
+          Full-Screen Overlapping Layer Slides:
+          Each slide is positioned absolutely across the full stage with escalating z-indices.
+          Incoming slides enter from the right (xPercent: 100 -> 0) and cover previous slides progressively.
         */}
-        <div
-          ref={trackRef}
-          className="flex flex-nowrap h-full w-fit items-center will-change-transform"
-        >
+        <div className="relative w-full h-full overflow-hidden">
           {CHARACTERS.map((char, index) => (
             <div
               key={char.name}
-              className="fullscreen-gallery-slide relative w-screen h-screen min-h-[100svh] shrink-0 overflow-hidden bg-black"
+              ref={(el) => {
+                slideRefs.current[index] = el;
+              }}
+              className="fullscreen-gallery-slide absolute inset-0 w-full h-full overflow-hidden bg-black will-change-transform"
+              style={{
+                zIndex: 10 + index * 10,
+                boxShadow:
+                  index > 0 ? "-30px 0 60px rgba(0, 0, 0, 0.85)" : undefined,
+              }}
             >
               {/* 
-                Full-Bleed Parallax Image Layer:
-                124% width with -12% offset provides counter-parallax motion without exposing edges.
+                Full-Bleed Oversized Parallax Photograph Layer:
+                130% width & height with -15% offsets to guarantee zero edge gaps or blank strips.
               */}
-              <div className="fullscreen-parallax-image absolute inset-0 w-[124%] h-full -left-[12%] will-change-transform">
+              <div
+                ref={(el) => {
+                  imageRefs.current[index] = el;
+                }}
+                className="fullscreen-parallax-image absolute -top-[15%] -left-[15%] w-[130%] h-[130%] will-change-transform pointer-events-none"
+              >
                 <Image
                   src={char.image}
                   alt={char.name}
@@ -262,18 +365,28 @@ export default function GallerySection() {
                 />
               </div>
 
+              {/* Edge Shadow on Leading Left Edge for Layer Depth */}
+              {index > 0 && (
+                <div className="absolute inset-y-0 left-0 w-16 sm:w-28 bg-gradient-to-r from-black/80 via-black/30 to-transparent pointer-events-none z-20" />
+              )}
+
               {/* Edge Gradients & Cinematic Vignette for Text Legibility */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/60 pointer-events-none" />
-              <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-transparent to-black/80 pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/60 pointer-events-none z-10" />
+              <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-transparent to-black/80 pointer-events-none z-10" />
               <div
-                className="absolute inset-0 opacity-30 pointer-events-none mix-blend-screen"
+                className="absolute inset-0 opacity-30 pointer-events-none mix-blend-screen z-10"
                 style={{
                   background: `radial-gradient(circle at 65% 45%, ${char.accent} 0%, transparent 65%)`,
                 }}
               />
 
               {/* Full-Screen Dossier Details (Bottom Editorial Overlay) */}
-              <div className="fullscreen-dossier-content absolute bottom-0 left-0 right-0 z-20 p-5 sm:p-8 md:p-14 lg:p-16 bg-gradient-to-t from-black via-black/85 to-transparent flex flex-col md:flex-row md:items-end justify-between gap-6 pointer-events-none">
+              <div
+                ref={(el) => {
+                  contentRefs.current[index] = el;
+                }}
+                className="fullscreen-dossier-content absolute bottom-0 left-0 right-0 z-20 p-5 sm:p-8 md:p-14 lg:p-16 bg-gradient-to-t from-black via-black/85 to-transparent flex flex-col md:flex-row md:items-end justify-between gap-6 pointer-events-none will-change-transform"
+              >
                 <div className="max-w-3xl pointer-events-auto">
                   {/* Badges Row: Dossier Number, Clearance & Title */}
                   <div className="flex flex-wrap items-center gap-2.5 mb-2.5">
@@ -294,7 +407,10 @@ export default function GallerySection() {
                     </span>
 
                     <div className="flex items-center gap-1.5 ml-1">
-                      <Cpu className="w-3.5 h-3.5" style={{ color: char.accent }} />
+                      <Cpu
+                        className="w-3.5 h-3.5"
+                        style={{ color: char.accent }}
+                      />
                       <span
                         className="text-[10px] sm:text-xs font-mono tracking-widest uppercase font-bold"
                         style={{ color: char.accent }}
@@ -309,7 +425,10 @@ export default function GallerySection() {
                   </h3>
 
                   <div className="text-xs sm:text-sm font-mono text-zinc-400 uppercase tracking-widest mb-3 sm:mb-4">
-                    CODENAME: <span className="text-white font-extrabold">{char.realName}</span>
+                    CODENAME:{" "}
+                    <span className="text-white font-extrabold">
+                      {char.realName}
+                    </span>
                   </div>
 
                   <p
@@ -346,9 +465,9 @@ export default function GallerySection() {
         </div>
 
         {/* Floating Bottom Subtitle Ticker Overlay */}
-        <div className="absolute bottom-2 left-4 right-4 sm:left-8 sm:right-8 md:left-12 md:right-12 z-30 pointer-events-none flex items-center justify-between text-[9px] sm:text-[11px] font-mono text-zinc-500 tracking-widest uppercase">
+        <div className="absolute bottom-2 left-4 right-4 sm:left-8 sm:right-8 md:left-12 md:right-12 z-50 pointer-events-none flex items-center justify-between text-[9px] sm:text-[11px] font-mono text-zinc-500 tracking-widest uppercase">
           <span>HACKSYNC 2.0 PROTOCOL // LATVERIA MULTIVERSE ARCHIVE</span>
-          <span className="hidden sm:inline">EDGE-TO-EDGE CINEMATIC SEQUENCE</span>
+          <span className="hidden sm:inline">OVERLAPPING LAYER SEQUENCE</span>
         </div>
       </div>
     </section>
