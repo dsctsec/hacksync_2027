@@ -8,8 +8,9 @@ export default function HeroSection() {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [hasInteracted, setHasInteracted] = useState(false);
+  const [isRevealing, setIsRevealing] = useState(false);
 
-  // Coordinated Hero Entrance Animation with Intro Video
+  // 1. Coordinated Hero Entrance Animation with Intro Video
   useEffect(() => {
     let played = false;
 
@@ -42,7 +43,7 @@ export default function HeroSection() {
     }
   }, []);
 
-  // Batman-Intro Style Cinematic Canvas Reveal (Doctor Doom -> Tony Stark)
+  // 2. Interactive Flashlight Reveal (Doctor Doom -> Robert Downey Jr.)
   useEffect(() => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
@@ -51,31 +52,29 @@ export default function HeroSection() {
     const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) return;
 
-    // Offscreen canvas for alpha mask composition
+    // Offscreen canvas for alpha mask compositing
     const offscreenCanvas = document.createElement("canvas");
     const offCtx = offscreenCanvas.getContext("2d");
     if (!offCtx) return;
 
-    // Load Doctor Doom (Base) and Tony Stark (Revealed, aligned & scaled to Doom)
+    // Load Doctor Doom (Base) and Robert Downey Jr. (Revealed)
     const baseImg = new Image();
     const revealImg = new Image();
-    baseImg.src = "/doom_hd.png";
-    revealImg.src = "/tony_aligned.png";
+    baseImg.src = "/doom_reference.jpg";
+    revealImg.src = "/rdj_reference.jpg";
 
-    // Fallback load listeners
     baseImg.onerror = () => {
-      baseImg.src = "/doom.png";
+      baseImg.src = "/doom_hd.png";
     };
     revealImg.onerror = () => {
-      revealImg.src = "/tony.png";
+      revealImg.src = "/tony_aligned.png";
     };
 
-    // Responsive physics configuration
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isPointerFine = window.matchMedia("(pointer: fine)").matches;
     const maxTrail = prefersReduced ? 1 : window.innerWidth < 700 ? 14 : 26;
 
-    let spotRadius = Math.min(window.innerWidth * 0.15, 200);
+    let spotRadius = Math.min(window.innerWidth * 0.16, 220);
     let rafId: number | null = null;
     let isIntersecting = true;
     let isHovering = false;
@@ -85,28 +84,53 @@ export default function HeroSection() {
     const currPos = { x: -9999, y: -9999 };
     const trail: Array<{ x: number; y: number }> = [];
 
-    // Helper: Draw image with object-fit: cover
-    const drawCover = (
+    // Helper: Draw image with subpixel geometric landmark calibration
+    const drawCalibrated = (
       targetCtx: CanvasRenderingContext2D,
       img: HTMLImageElement,
+      isDoom: boolean,
       w: number,
       h: number
     ) => {
       if (!img.complete || img.naturalWidth === 0) return;
-      const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
-      const drawW = img.naturalWidth * scale;
-      const drawH = img.naturalHeight * scale;
-      const offsetX = (w - drawW) / 2;
-      const offsetY = (h - drawH) / 2;
+
+      const natW = 1024.0;
+      const natH = 455.0;
+      const scale = Math.max(w / natW, h / natH);
+      const drawW = natW * scale;
+      const drawH = natH * scale;
+
+      // Anchor framing directly to character eye line
+      const offsetX = (w - drawW) * 0.518;
+      const offsetY = (h - drawH) * 0.35;
+
+      if (!isDoom) {
+        // Robert Downey Jr. is the ground-truth baseline reference (bright & vivid)
+        targetCtx.save();
+        targetCtx.filter = "brightness(1.18) contrast(1.06) saturate(1.08)";
+        targetCtx.drawImage(img, offsetX, offsetY, drawW, drawH);
+        targetCtx.restore();
+        return;
+      }
+
+      // Doctor Doom calibration: exact shoulder-to-shoulder and eye-to-eye lock
+      targetCtx.save();
+      targetCtx.filter = "brightness(1.14) contrast(1.05) saturate(1.06)";
+      const eyeX = offsetX + 530.5 * scale;
+      const eyeY = offsetY + 141.0 * scale;
+
+      targetCtx.translate(eyeX, eyeY);
+      targetCtx.scale(1.008, 1.008);
+      targetCtx.translate(8.5 * scale, -1.0 * scale);
+      targetCtx.translate(-eyeX, -eyeY);
+
       targetCtx.drawImage(img, offsetX, offsetY, drawW, drawH);
+      targetCtx.restore();
     };
 
-    // Handle high-DPI resize
+    // Handle high-DPI canvas resize
     const handleResize = () => {
-      const dpr = Math.min(
-        window.devicePixelRatio || 1,
-        window.innerWidth < 700 ? 1 : 1.5
-      );
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const clientW = container.clientWidth;
       const clientH = container.clientHeight;
 
@@ -118,9 +142,8 @@ export default function HeroSection() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       offCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      spotRadius = Math.min(clientW * 0.16, 210);
+      spotRadius = Math.min(clientW * 0.16, 220);
 
-      // Force render frame
       if (imagesLoadedCount >= 2) {
         renderFrame();
       }
@@ -137,6 +160,7 @@ export default function HeroSection() {
         currPos.y = targetPos.y;
       }
       isHovering = true;
+      setIsRevealing(true);
 
       if (!hasInteracted) {
         setHasInteracted(true);
@@ -157,6 +181,7 @@ export default function HeroSection() {
 
     const handlePointerLeave = () => {
       isHovering = false;
+      setIsRevealing(false);
     };
 
     // Main animation loop
@@ -166,15 +191,14 @@ export default function HeroSection() {
       const w = container.clientWidth;
       const h = container.clientHeight;
 
-      // 1. Draw Doctor Doom as default full-screen background
+      // 1. Draw Doctor Doom as default scene
       ctx.clearRect(0, 0, w, h);
-      drawCover(ctx, baseImg, w, h);
+      drawCalibrated(ctx, baseImg, true, w, h);
 
-      // 2. If cursor is active or trail is settling, reveal Tony Stark
+      // 2. If cursor is active or trail is settling, reveal Robert Downey Jr.
       if (isHovering || trail.length > 0) {
         if (isHovering) {
-          // Smooth inertial follow
-          const lerp = prefersReduced ? 1 : 0.16;
+          const lerp = prefersReduced ? 1 : 0.18;
           currPos.x += (targetPos.x - currPos.x) * lerp;
           currPos.y += (targetPos.y - currPos.y) * lerp;
 
@@ -188,24 +212,24 @@ export default function HeroSection() {
         }
 
         if (trail.length > 0) {
-          // Clear offscreen mask canvas
           offCtx.clearRect(0, 0, w, h);
 
           // Draw fluid trailing flashlight masks with soft radial falloff
           const len = trail.length;
           for (let i = len - 1; i >= 0; i--) {
             const progress = 1 - i / Math.max(len, 1);
-            const r = spotRadius * (0.32 + 0.68 * progress);
+            const r = spotRadius * (0.34 + 0.66 * progress);
 
             const gradient = offCtx.createRadialGradient(
               trail[i].x,
               trail[i].y,
-              r * 0.42,
+              r * 0.38,
               trail[i].x,
               trail[i].y,
               r
             );
-            gradient.addColorStop(0, `rgba(0, 0, 0, ${Math.min(1, progress * 1.3)})`);
+            gradient.addColorStop(0, `rgba(0, 0, 0, ${Math.min(1, progress * 1.35)})`);
+            gradient.addColorStop(0.55, `rgba(0, 0, 0, ${progress * 0.85})`);
             gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
 
             offCtx.fillStyle = gradient;
@@ -214,13 +238,33 @@ export default function HeroSection() {
             offCtx.fill();
           }
 
-          // Composite Tony Stark (cutout matching Doom's pose) inside the flashlight
+          // Composite revealed Robert Downey Jr. inside the flashlight mask
           offCtx.globalCompositeOperation = "source-in";
-          drawCover(offCtx, revealImg, w, h);
+          drawCalibrated(offCtx, revealImg, false, w, h);
           offCtx.globalCompositeOperation = "source-over";
 
-          // Overlay revealed Tony Stark onto the Doctor Doom scene
+          // Overlay revealed RDJ onto the Doctor Doom scene
           ctx.drawImage(offscreenCanvas, 0, 0, w, h);
+
+          // Add subtle metallic nanotech dissolve glow rim around leading cursor
+          const lead = trail[0];
+          const rimGrad = ctx.createRadialGradient(
+            lead.x,
+            lead.y,
+            spotRadius * 0.82,
+            lead.x,
+            lead.y,
+            spotRadius * 1.05
+          );
+          rimGrad.addColorStop(0, "rgba(255, 215, 120, 0)");
+          rimGrad.addColorStop(0.5, "rgba(255, 215, 120, 0.22)");
+          rimGrad.addColorStop(0.75, "rgba(0, 255, 180, 0.16)");
+          rimGrad.addColorStop(1, "rgba(0, 255, 180, 0)");
+
+          ctx.fillStyle = rimGrad;
+          ctx.beginPath();
+          ctx.arc(lead.x, lead.y, spotRadius * 1.06, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
 
@@ -238,7 +282,6 @@ export default function HeroSection() {
       }
     };
 
-    // Image loading coordination
     const onImageLoad = () => {
       imagesLoadedCount++;
       if (imagesLoadedCount === 2) {
@@ -250,7 +293,6 @@ export default function HeroSection() {
     baseImg.onload = onImageLoad;
     revealImg.onload = onImageLoad;
 
-    // Viewport intersection observer to sleep when scrolled out of view
     const observer = new IntersectionObserver(
       ([entry]) => {
         isIntersecting = entry.isIntersecting;
@@ -265,7 +307,6 @@ export default function HeroSection() {
     );
     observer.observe(container);
 
-    // Event listeners
     handleResize();
     window.addEventListener("resize", handleResize, { passive: true });
 
@@ -273,6 +314,7 @@ export default function HeroSection() {
       container.addEventListener("pointermove", handlePointerMove, { passive: true });
     } else {
       container.addEventListener("touchmove", handleTouchMove, { passive: true });
+      container.addEventListener("touchstart", handleTouchMove, { passive: true });
     }
     container.addEventListener("pointerleave", handlePointerLeave);
     container.addEventListener("touchend", handlePointerLeave);
@@ -281,6 +323,7 @@ export default function HeroSection() {
       window.removeEventListener("resize", handleResize);
       container.removeEventListener("pointermove", handlePointerMove);
       container.removeEventListener("touchmove", handleTouchMove);
+      container.removeEventListener("touchstart", handleTouchMove);
       container.removeEventListener("pointerleave", handlePointerLeave);
       container.removeEventListener("touchend", handlePointerLeave);
       observer.disconnect();
@@ -295,7 +338,7 @@ export default function HeroSection() {
       className="relative w-full min-h-[100svh] flex flex-col justify-between overflow-hidden bg-black select-none touch-pan-y"
     >
       {/* ========================================================= */}
-      {/* 1. CINEMATIC CANVAS LAYER (DOOM -> TONY STARK REVEAL)     */}
+      {/* 1. CINEMATIC FLASHLIGHT CANVAS (DOOM -> RDJ REVEAL)       */}
       {/* ========================================================= */}
       <canvas
         ref={canvasRef}
@@ -305,18 +348,18 @@ export default function HeroSection() {
       {/* ========================================================= */}
       {/* 2. DIRECTIONAL VIGNETTES (EDITORIAL CONTRAST OVERLAYS)    */}
       {/* ========================================================= */}
-      {/* Left editorial text shadow: ensures white headlines remain effortless to read */}
-      <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/40 via-40% to-transparent pointer-events-none z-[1]" />
+      {/* Left editorial text shadow: softly darkens left margin for white headline legibility without dimming the character */}
+      <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/30 via-25% to-transparent pointer-events-none z-[1]" />
       {/* Bottom transition blend: seamlessly connects with following About section */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/25 via-20% to-transparent pointer-events-none z-[1]" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 via-15% to-transparent pointer-events-none z-[1]" />
       {/* Top subtle nav shadow */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-transparent to-transparent pointer-events-none h-32 z-[1]" />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-transparent pointer-events-none h-24 z-[1]" />
 
       {/* ========================================================= */}
       {/* 3. EDITORIAL HERO CONTENT (LEFT-ALIGNED ~40% WIDTH)       */}
       {/* ========================================================= */}
       <div className="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 flex-1 flex flex-col justify-between pt-32 sm:pt-40 pb-10 pointer-events-none">
-        {/* Main Left-Aligned Text Column (Doom & Tony in center/right remain open) */}
+        {/* Main Left-Aligned Text Column (Doom & RDJ in center/right remain open) */}
         <div className="max-w-xl flex flex-col items-start text-left mt-auto mb-auto">
           {/* Eyebrow Label */}
           <div className="hero-element flex items-center gap-3 text-xs sm:text-sm font-mono tracking-[0.3em] text-[#00ff9c] uppercase font-semibold mb-5 sm:mb-6">
@@ -368,10 +411,12 @@ export default function HeroSection() {
           {/* Minimalist Interaction Status Hint */}
           <div className="flex items-center gap-2.5 font-mono text-[11px] sm:text-xs text-zinc-400 tracking-[0.25em] uppercase">
             <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#00ff9c] opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#00ff9c]" />
+              <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${isRevealing ? "bg-[#ffb400]" : "bg-[#00ff9c]"}`} />
+              <span className={`relative inline-flex rounded-full h-2 w-2 ${isRevealing ? "bg-[#ffb400]" : "bg-[#00ff9c]"}`} />
             </span>
-            <span>HOVER TO REVEAL</span>
+            <span>
+              {isRevealing ? "ROBERT DOWNEY JR. REVEALED" : "HOVER / DRAG TO REVEAL"}
+            </span>
           </div>
         </div>
       </div>

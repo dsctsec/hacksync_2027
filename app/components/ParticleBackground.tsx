@@ -275,15 +275,21 @@ export default function ParticleBackground() {
     camera.position.set(0, 0, 6);
 
     // WebGL Renderer directly binding to canvas
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: false,
-      alpha: true,
-      powerPreference: "high-performance",
-      depth: true,
-      premultipliedAlpha: true,
-      stencil: false,
-    });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: false,
+        alpha: true,
+        powerPreference: "high-performance",
+        depth: true,
+        premultipliedAlpha: true,
+        stencil: false,
+      });
+    } catch (e) {
+      console.warn("WebGL not supported or disabled, skipping particle background:", e);
+      return;
+    }
     renderer.setClearColor(0x000000, 1);
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));

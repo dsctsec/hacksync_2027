@@ -13,6 +13,19 @@ export default function IntroVideo() {
   const isExitingRef = useRef(false);
 
   useEffect(() => {
+    // Quick skip check for testing / repeat visits
+    if (typeof window !== "undefined") {
+      const search = window.location.search;
+      if (search.includes("skip_intro=true") || search.includes("skip_intro=1")) {
+        (window as unknown as { __hacksync_intro_done?: boolean }).__hacksync_intro_done = true;
+        (window as unknown as { __hacksync_intro_active?: boolean }).__hacksync_intro_active = false;
+        document.body.style.overflow = "";
+        setIsActive(false);
+        window.dispatchEvent(new CustomEvent("hacksync-intro-complete"));
+        return;
+      }
+    }
+
     // Lock page scrolling and mark intro as active to sleep background 3D/canvas systems
     document.body.style.overflow = "hidden";
     if (typeof window !== "undefined") {
