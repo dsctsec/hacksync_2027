@@ -1,8 +1,34 @@
 @import "tailwindcss";
 
 :root {
+  --font-geist-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-geist-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --font-display: 'Barlow Condensed', -apple-system, BlinkMacSystemFont, "Impact", "Arial Narrow", sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --background: #000000 !important;
   --foreground: #ffffff !important;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.font-sans {
+  font-family: var(--font-sans);
+}
+
+html,
+body {
+  font-family: var(--font-geist-sans);
+}
+
+code, kbd, samp, pre, .font-mono {
+  font-family: var(--font-geist-mono);
 }
 
 html,

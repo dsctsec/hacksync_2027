@@ -49,7 +49,8 @@ export default function SmoothScroll({
     };
 
     gsap.ticker.add(updateTicker);
-    gsap.ticker.lagSmoothing(0);
+    // Enable GSAP lag smoothing to absorb frame hitches during asset load without stuttering
+    gsap.ticker.lagSmoothing(500, 33);
 
     // Refresh ScrollTrigger when content finishes loading
     const timer = setTimeout(() => {

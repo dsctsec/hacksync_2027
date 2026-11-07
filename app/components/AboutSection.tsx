@@ -5,16 +5,43 @@ import { Trophy, Award, Zap, Code, Shield } from "lucide-react";
 
 export default function AboutSection() {
   const sectionRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
+    const video = videoRef.current;
+    if (video) {
+      video.muted = true;
+      video.defaultMuted = true;
+      video.playsInline = true;
+
+      // Ensure autoplay starts without requiring user interaction
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!prefersReducedMotion) {
+        const playPromise = video.play();
+        if (playPromise !== undefined) {
+          playPromise.catch((err) => {
+            console.warn("About background video autoplay blocked or deferred:", err);
+          });
+        }
+      }
+    }
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
           setIsVisible(true);
+          if (videoRef.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            videoRef.current.play().catch(() => {});
+          }
+        } else {
+          // Pause when completely offscreen to preserve GPU & battery
+          if (videoRef.current) {
+            videoRef.current.pause();
+          }
         }
       },
-      { threshold: 0.1, rootMargin: "60px" }
+      { threshold: 0.05, rootMargin: "250px" }
     );
 
     if (sectionRef.current) {
@@ -30,10 +57,40 @@ export default function AboutSection() {
       ref={sectionRef}
       className="relative w-full py-24 sm:py-32 px-4 sm:px-6 lg:px-8 bg-transparent overflow-hidden"
     >
+      {/* 
+        Full-Bleed Cinematic Background Video (doom_edit.mp4)
+        Covers the complete rendered width and height of the About section.
+      */}
+      <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none -z-10 select-none">
+        <video
+          ref={videoRef}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
+        >
+          <source src="/doom_edit.mp4" type="video/mp4" />
+        </video>
+
+        {/* 
+          Layered overlays for contrast & seamless transition:
+          1. Base dark tint to preserve high contrast for text and cards
+          2. Vertical gradient blending from Hero (top) and into Domains (bottom)
+          3. Radial vignette keeping focus on central content
+          4. Subtle emerald atmospheric wash matching site aesthetic
+        */}
+        <div className="absolute inset-0 bg-black/70 backdrop-brightness-75" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black via-transparent to-black" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_25%,rgba(0,0,0,0.85)_80%,#000000_100%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(0,255,156,0.08)_0%,transparent_70%)] mix-blend-screen" />
+      </div>
+
       {/* Background ambient reactor glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[radial-gradient(circle_at_center,rgba(0,255,156,0.08)_0%,transparent_70%)] pointer-events-none -z-10 blur-3xl" />
 
-      <div className="max-w-6xl mx-auto">
+      <div className="relative z-10 max-w-6xl mx-auto">
         {/* Section Header */}
         <div className="text-center mb-16">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-emerald-900/60 bg-emerald-950/20 backdrop-blur-md mb-4 shadow-[0_0_15px_rgba(0,255,156,0.1)]">

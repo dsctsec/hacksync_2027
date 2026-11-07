@@ -1,7 +1,22 @@
 "use client";
 
-import { useState } from "react";
-import { Clock, CheckCircle2, ChevronRight, CalendarDays } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import {
+  CalendarDays,
+  Clock,
+  Sparkles,
+  ChevronDown,
+  ChevronUp,
+  Flame,
+  Radio,
+} from "lucide-react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import VintageTVMonitor from "./VintageTVMonitor";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 interface TimelineEvent {
   time: string;
@@ -10,7 +25,10 @@ interface TimelineEvent {
   status?: "upcoming" | "active" | "completed";
 }
 
-const TIMELINE_DATA: Record<string, { label: string; date: string; events: TimelineEvent[] }> = {
+const TIMELINE_DATA: Record<
+  string,
+  { label: string; date: string; events: TimelineEvent[] }
+> = {
   day1: {
     label: "DAY 1",
     date: "14TH JANUARY 2026",
@@ -98,39 +116,222 @@ const TIMELINE_DATA: Record<string, { label: string; date: string; events: Timel
 };
 
 export default function TimelineSection() {
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const [scrollProgress, setScrollProgress] = useState(0);
   const [activeDay, setActiveDay] = useState<"day1" | "day2" | "day3">("day1");
+  const [showFullDossier, setShowFullDossier] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  useEffect(() => {
+    // Respect user's motion preferences
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (motionQuery.matches) {
+      setPrefersReducedMotion(true);
+      return;
+    }
+
+    const ctx = gsap.context(() => {
+      const section = sectionRef.current;
+      if (!section) return;
+
+      // Pinned scrubbed ScrollTrigger mapping scroll directly to the 3D TV & timeline branches
+      ScrollTrigger.create({
+        trigger: section,
+        start: "top top",
+        end: () => `+=${Math.round(window.innerHeight * 4.8)}`,
+        pin: true,
+        pinSpacing: true,
+        scrub: 1.0,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          setScrollProgress(self.progress);
+        },
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
 
   const currentSchedule = TIMELINE_DATA[activeDay];
+
+  // If reduced motion is requested, render the accessible timeline cards directly
+  if (prefersReducedMotion) {
+    return (
+      <section
+        id="timeline"
+        className="relative w-full py-24 sm:py-32 px-4 sm:px-6 lg:px-8 bg-transparent"
+      >
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-white mb-4">
+              MISSION{" "}
+              <span className="bg-gradient-to-r from-[#00ff9c] to-emerald-400 bg-clip-text text-transparent">
+                TIMELINE
+              </span>
+            </h2>
+            <p className="text-xs sm:text-sm font-mono text-zinc-400 uppercase tracking-widest">
+              24 Hours of Precision-Engineered Execution
+            </p>
+          </div>
+
+          <div className="flex justify-center mb-12">
+            <div className="inline-flex p-1.5 rounded-2xl border border-emerald-900/50 bg-black/80">
+              {(["day1", "day2", "day3"] as const).map((dayKey) => {
+                const day = TIMELINE_DATA[dayKey];
+                const isActive = activeDay === dayKey;
+                return (
+                  <button
+                    key={dayKey}
+                    type="button"
+                    onClick={() => setActiveDay(dayKey)}
+                    className={`px-5 py-2 rounded-xl font-mono text-xs uppercase font-bold transition-all ${
+                      isActive
+                        ? "text-black bg-[#00ff9c]"
+                        : "text-zinc-400 hover:text-white"
+                    }`}
+                  >
+                    {day.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid gap-6">
+            {currentSchedule.events.map((evt, idx) => (
+              <div
+                key={idx}
+                className="p-6 rounded-2xl border border-emerald-500/20 bg-zinc-950/80 text-left"
+              >
+                <div className="text-xs font-mono text-[#00ff9c] mb-2 font-bold">
+                  {evt.time}
+                </div>
+                <h3 className="text-lg font-bold text-white mb-2">{evt.title}</h3>
+                <p className="text-sm text-zinc-400">{evt.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // Active Phase Label based on scroll progress
+  let activePhaseLabel = "TVA SURVEILLANCE // ENTERING SECTOR";
+  if (scrollProgress >= 0.16 && scrollProgress < 0.32) {
+    activePhaseLabel = "INITIATING SACRED TIMELINE";
+  } else if (scrollProgress >= 0.32 && scrollProgress < 0.52) {
+    activePhaseLabel = "DAY 01 // INCEPTION BRANCHES FORMING";
+  } else if (scrollProgress >= 0.52 && scrollProgress < 0.70) {
+    activePhaseLabel = "DAY 02 // ACCELERATION & MENTORSHIP";
+  } else if (scrollProgress >= 0.70 && scrollProgress < 0.80) {
+    activePhaseLabel = "DAY 03 // CLIMAX & VICTORY CEREMONY";
+  } else if (scrollProgress >= 0.80) {
+    activePhaseLabel = "TIMELINE STABILIZED // TRANSITIONING";
+  }
 
   return (
     <section
       id="timeline"
-      className="relative w-full py-24 sm:py-32 px-4 sm:px-6 lg:px-8 bg-transparent overflow-hidden"
+      ref={sectionRef}
+      className="relative z-10 w-full h-screen min-h-[100svh] bg-transparent overflow-hidden select-none"
     >
-      <div className="max-w-5xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-emerald-900/60 bg-emerald-950/20 backdrop-blur-md mb-4 shadow-[0_0_15px_rgba(0,255,156,0.1)]">
-            <CalendarDays className="w-3.5 h-3.5 text-[#00ff9c]" />
-            <span className="text-xs font-mono uppercase tracking-[0.25em] text-[#00ff9c]">
-              OPERATION PROTOCOL
-            </span>
-          </div>
+      {/* 
+        3D TVA Monitor Viewport:
+        Renders the real 3D vintage_tv.glb model centered in the 3D scene.
+        Its CRT screen contains the animated Sacred Timeline & growing branches.
+      */}
+      <div className="absolute inset-0 w-full h-full z-10">
+        <VintageTVMonitor progress={scrollProgress} className="w-full h-full" />
+      </div>
 
-          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-white mb-4">
-            MISSION <span className="bg-gradient-to-r from-[#00ff9c] to-emerald-400 bg-clip-text text-transparent">TIMELINE</span>
-          </h2>
-
-          <div className="w-24 h-1 bg-gradient-to-r from-transparent via-[#00ff9c] to-transparent mx-auto rounded-full shadow-[0_0_10px_#00ff9c]" />
-
-          <p className="mt-4 text-xs sm:text-sm font-mono text-zinc-400 uppercase tracking-widest">
-            24 Hours of Precision-Engineered Execution
-          </p>
+      {/* Floating Header UI: Fades smoothly as TV enlarges into full focus */}
+      <div
+        className="absolute top-0 left-0 right-0 z-30 pointer-events-none pt-20 sm:pt-24 px-6 sm:px-10 flex flex-col items-center text-center transition-opacity duration-300"
+        style={{
+          opacity: Math.max(0, 1 - scrollProgress * 6),
+          transform: `translateY(${scrollProgress * -20}px)`,
+        }}
+      >
+        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-emerald-900/60 bg-black/60 backdrop-blur-md mb-2 shadow-[0_0_15px_rgba(0,255,156,0.15)]">
+          <CalendarDays className="w-3.5 h-3.5 text-[#00ff9c]" />
+          <span className="text-[11px] font-mono uppercase tracking-[0.25em] text-[#00ff9c] font-bold">
+            TVA PROTOCOL // SACRED TIMELINE
+          </span>
         </div>
 
-        {/* Day Selector Tabs */}
-        <div className="flex justify-center mb-16">
-          <div className="inline-flex p-1.5 rounded-2xl border border-emerald-900/50 bg-black/80 backdrop-blur-xl shadow-[0_0_30px_rgba(0,255,156,0.1)]">
+        <h2 className="text-2xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight text-white drop-shadow-[0_4px_25px_rgba(0,0,0,0.95)]">
+          MISSION{" "}
+          <span className="bg-gradient-to-r from-[#00ff9c] via-emerald-300 to-teal-300 bg-clip-text text-transparent">
+            TIMELINE
+          </span>
+        </h2>
+      </div>
+
+      {/* Bottom Floating Telemetry & Dossier Access HUD */}
+      <div
+        className="absolute bottom-6 sm:bottom-8 left-0 right-0 z-30 px-6 sm:px-12 flex items-center justify-between pointer-events-none transition-all duration-300"
+        style={{
+          opacity: scrollProgress > 0.78 ? Math.max(0, 1 - (scrollProgress - 0.78) / 0.12) : 1,
+          transform: scrollProgress > 0.78 ? `translateY(${(scrollProgress - 0.78) * 80}px)` : "none",
+        }}
+      >
+        {/* Left: Live Chrono Status */}
+        <div className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-white/10 bg-black/70 backdrop-blur-md shadow-lg pointer-events-auto">
+          <Radio className="w-3.5 h-3.5 text-[#00ff9c] animate-pulse" />
+          <span className="text-[10px] sm:text-xs font-mono font-bold text-zinc-300 tracking-wider">
+            {activePhaseLabel}
+          </span>
+        </div>
+
+        {/* Right: Full Event Dossier Drawer Toggle */}
+        <button
+          type="button"
+          onClick={() => setShowFullDossier(!showFullDossier)}
+          className="group inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-emerald-500/40 bg-black/75 hover:bg-emerald-950/40 hover:border-emerald-400 text-xs font-mono font-bold text-white transition-all shadow-[0_0_20px_rgba(0,255,156,0.15)] pointer-events-auto cursor-pointer"
+        >
+          <Sparkles className="w-3.5 h-3.5 text-[#00ff9c] group-hover:scale-110 transition-transform" />
+          <span className="text-[#00ff9c]">
+            {showFullDossier ? "Close Dossier" : "Event Dossier"}
+          </span>
+          {showFullDossier ? (
+            <ChevronDown className="w-3.5 h-3.5 text-zinc-400" />
+          ) : (
+            <ChevronUp className="w-3.5 h-3.5 text-zinc-400" />
+          )}
+        </button>
+      </div>
+
+      {/* 
+        Slide-up Full Event Dossier Modal:
+        Allows users to inspect complete detailed descriptions of all 11 events 
+        across Day 1, Day 2, and Day 3 without leaving the 3D monitor experience.
+      */}
+      {showFullDossier && (
+        <div className="absolute inset-x-4 sm:inset-x-auto sm:right-8 sm:w-[480px] bottom-20 z-40 max-h-[70vh] flex flex-col rounded-3xl border border-emerald-500/30 bg-black/95 backdrop-blur-2xl p-5 sm:p-6 shadow-[0_0_40px_rgba(0,255,156,0.25)] animate-in fade-in slide-in-from-bottom-4 duration-300 overflow-hidden">
+          <div className="flex items-center justify-between pb-3 mb-3 border-b border-emerald-950/60">
+            <div>
+              <h3 className="text-sm font-mono font-black uppercase text-white tracking-wider flex items-center gap-2">
+                <Flame className="w-4 h-4 text-[#00ff9c]" />
+                <span>CHRONOLOGICAL DOSSIER</span>
+              </h3>
+              <p className="text-[10px] font-mono text-zinc-400">
+                11 Precision-Engineered Hackathon Milestones
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowFullDossier(false)}
+              className="text-xs font-mono text-zinc-400 hover:text-white px-2 py-1 rounded-md bg-white/5"
+            >
+              ✕
+            </button>
+          </div>
+
+          {/* Day Selector Pills */}
+          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-zinc-900/80 mb-4">
             {(["day1", "day2", "day3"] as const).map((dayKey) => {
               const day = TIMELINE_DATA[dayKey];
               const isActive = activeDay === dayKey;
@@ -139,74 +340,42 @@ export default function TimelineSection() {
                   key={dayKey}
                   type="button"
                   onClick={() => setActiveDay(dayKey)}
-                  className={`relative px-5 sm:px-8 py-2.5 rounded-xl font-mono text-xs sm:text-sm uppercase tracking-wider font-bold transition-all duration-300 cursor-pointer ${
+                  className={`py-1.5 rounded-lg font-mono text-[11px] font-bold uppercase transition-all ${
                     isActive
-                      ? "text-black bg-[#00ff9c] shadow-[0_0_20px_rgba(0,255,156,0.5)] scale-105"
-                      : "text-zinc-400 hover:text-white hover:bg-white/5"
+                      ? "bg-[#00ff9c] text-black shadow-sm"
+                      : "text-zinc-400 hover:text-white"
                   }`}
                 >
-                  <span>{day.label}</span>
-                  <span className="block text-[10px] opacity-75 font-normal tracking-tight">
-                    {day.date.split(" ")[0]} JAN
-                  </span>
+                  {day.label}
                 </button>
               );
             })}
           </div>
-        </div>
 
-        {/* Timeline Flow */}
-        <div className="relative">
-          {/* Central Laser Energy Conduit */}
-          <div className="absolute left-6 md:left-1/2 -translate-x-1/2 top-4 bottom-4 w-[2px] bg-gradient-to-b from-transparent via-[#00ff9c] to-transparent shadow-[0_0_12px_#00ff9c]" />
-
-          <div className="flex flex-col gap-10">
-            {currentSchedule.events.map((event, idx) => {
-              const isEven = idx % 2 === 0;
-              return (
-                <div
-                  key={idx}
-                  className={`relative flex flex-col md:flex-row items-start ${
-                    isEven ? "md:flex-row-reverse" : ""
-                  } gap-6 md:gap-12 pl-14 md:pl-0`}
-                >
-                  {/* Glowing Node Pulse on Center Conduit */}
-                  <div className="absolute left-6 md:left-1/2 -translate-x-1/2 top-6 w-5 h-5 rounded-full bg-black border-2 border-[#00ff9c] flex items-center justify-center shadow-[0_0_15px_#00ff9c] z-10">
-                    <div className="w-2 h-2 rounded-full bg-[#00ff9c] animate-pulse" />
-                  </div>
-
-                  {/* Event Card */}
-                  <div
-                    className={`w-full md:w-[calc(50%-2rem)] rounded-3xl border border-emerald-500/20 bg-zinc-950/75 backdrop-blur-xl p-6 sm:p-7 shadow-[0_0_25px_rgba(0,255,156,0.06)] hover:border-emerald-500/50 hover:shadow-[0_0_35px_rgba(0,255,156,0.15)] transition-all duration-300 ${
-                      isEven ? "md:text-left" : "md:text-left"
-                    }`}
-                  >
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-emerald-500/30 bg-emerald-950/40 text-[#00ff9c] font-mono text-xs font-semibold mb-3 shadow-[0_0_10px_rgba(0,255,156,0.2)]">
-                      <Clock className="w-3.5 h-3.5" />
-                      <span>{event.time}</span>
-                    </div>
-
-                    <h4 className="text-xl sm:text-2xl font-bold font-mono text-white mb-2 tracking-tight">
-                      {event.title}
-                    </h4>
-
-                    <p className="text-zinc-400 text-xs sm:text-sm font-light leading-relaxed">
-                      {event.description}
-                    </p>
-                  </div>
+          {/* Scrollable Event List */}
+          <div className="flex-1 overflow-y-auto pr-1 space-y-3.5 custom-scrollbar">
+            {currentSchedule.events.map((evt, idx) => (
+              <div
+                key={idx}
+                className="p-3.5 rounded-2xl border border-emerald-500/20 bg-zinc-950/80 hover:border-emerald-500/40 transition-colors"
+              >
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-emerald-500/30 bg-emerald-950/40 text-[#00ff9c] font-mono text-[10px] font-bold mb-1.5">
+                  <Clock className="w-3 h-3" />
+                  <span>{evt.time}</span>
                 </div>
-              );
-            })}
+
+                <h4 className="text-xs sm:text-sm font-bold font-mono text-white mb-1">
+                  {evt.title}
+                </h4>
+
+                <p className="text-[11px] text-zinc-400 font-light leading-relaxed">
+                  {evt.description}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
-
-        {/* Motivational Lore Quote from HackSync */}
-        <div className="mt-20 text-center">
-          <p className="font-serif italic text-sm sm:text-base text-zinc-400 tracking-wide max-w-xl mx-auto">
-            &ldquo;The <span className="text-[#00ff9c] font-semibold not-italic">multiverse</span> yields only to those bold enough to <span className="text-white font-semibold not-italic">conquer</span> it.&rdquo;
-          </p>
-        </div>
-      </div>
+      )}
     </section>
   );
 }

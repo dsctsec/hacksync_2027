@@ -286,7 +286,7 @@ export default function ParticleBackground() {
     });
     renderer.setClearColor(0x000000, 1);
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
 
     // Nebula Atmospheric Background Layers
     const nebulaGroup = new THREE.Group();
@@ -321,9 +321,9 @@ export default function ParticleBackground() {
     });
     scene.add(nebulaGroup);
 
-    // Dust Particles (Crisp sparkling cosmic stars and dust)
+    // Dust Particles (Crisp sparkling cosmic stars and dust - optimized particle count)
     const dust = createParticleSystem({
-      count: 7000,
+      count: 2800,
       mode: "dust",
       colorA: "#00ff9c",
       colorB: "#9dffd6",
@@ -334,9 +334,9 @@ export default function ParticleBackground() {
     });
     scene.add(dust.points);
 
-    // Ember Particles (Rising upwards through space)
+    // Ember Particles (Rising upwards through space - optimized particle count)
     const ember = createParticleSystem({
-      count: 1600,
+      count: 500,
       mode: "ember",
       colorA: "#12b877",
       colorB: "#d7ffef",
@@ -348,26 +348,6 @@ export default function ParticleBackground() {
       opacity: 0.9,
     });
     scene.add(ember.points);
-
-    // Lighting (matching Avengers Doomsday concept)
-    const ambientLight = new THREE.AmbientLight(0x12271d, 1.8);
-    scene.add(ambientLight);
-
-    const dirLight = new THREE.DirectionalLight(0xd6ecff, 2.6);
-    dirLight.position.set(3.5, 5, 4);
-    scene.add(dirLight);
-
-    const pLight1 = new THREE.PointLight(0x00ff9c, 60, 26, 2);
-    pLight1.position.set(-4.2, 3, -3.2);
-    scene.add(pLight1);
-
-    const pLight2 = new THREE.PointLight(0x39ffb4, 25, 20, 2);
-    pLight2.position.set(4, 1.2, 3);
-    scene.add(pLight2);
-
-    const pLight3 = new THREE.PointLight(0x00b473, 12, 10, 2);
-    pLight3.position.set(0, -1.6, 1.5);
-    scene.add(pLight3);
 
     // Mouse Tracking
     const mouse = {
@@ -392,18 +372,48 @@ export default function ParticleBackground() {
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     };
     window.addEventListener("resize", onResize);
 
-    // Animation Loop
-    let animId: number;
-    let clock = new THREE.Clock();
+    // Sleep flag: Pause RAF loop while intro video is running or tab is hidden
+    let isSleeping =
+      (typeof window !== "undefined" &&
+        Boolean((window as unknown as { __hacksync_intro_active?: boolean }).__hacksync_intro_active)) ||
+      (typeof document !== "undefined" && document.hidden);
 
-    const render = () => {
+    const handleIntroComplete = () => {
+      isSleeping = typeof document !== "undefined" && document.hidden;
+    };
+
+    const handleIntroStart = () => {
+      isSleeping = true;
+    };
+
+    const handleVisibilityChange = () => {
+      isSleeping =
+        document.hidden ||
+        Boolean((window as unknown as { __hacksync_intro_active?: boolean }).__hacksync_intro_active);
+    };
+
+    window.addEventListener("hacksync-intro-complete", handleIntroComplete);
+    window.addEventListener("hacksync-play-intro", handleIntroStart);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    // Animation Loop with high-precision timestamp
+    let animId: number;
+    const startTime = performance.now();
+    let lastTime = startTime;
+
+    const render = (now: number) => {
       animId = requestAnimationFrame(render);
-      const delta = Math.min(clock.getDelta(), 0.05);
-      const time = clock.getElapsedTime();
+
+      // Completely bypass rendering when asleep (during intro video or backgrounded tab)
+      if (isSleeping) return;
+
+      const delta = Math.min((now - lastTime) * 0.001, 0.05);
+      lastTime = now;
+      const time = (now - startTime) * 0.001;
 
       // Smooth mouse damping
       const damp = 1 - Math.exp(-7 * delta);
@@ -436,13 +446,16 @@ export default function ParticleBackground() {
       renderer.render(scene, camera);
     };
 
-    render();
+    animId = requestAnimationFrame(render);
 
     // Cleanup
     return () => {
       cancelAnimationFrame(animId);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("hacksync-intro-complete", handleIntroComplete);
+      window.removeEventListener("hacksync-play-intro", handleIntroStart);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
 
       dust.geometry.dispose();
       dust.material.dispose();

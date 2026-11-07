@@ -13,8 +13,11 @@ export default function IntroVideo() {
   const isExitingRef = useRef(false);
 
   useEffect(() => {
-    // Lock page scrolling while intro video is active
+    // Lock page scrolling and mark intro as active to sleep background 3D/canvas systems
     document.body.style.overflow = "hidden";
+    if (typeof window !== "undefined") {
+      (window as unknown as { __hacksync_intro_active?: boolean }).__hacksync_intro_active = true;
+    }
 
     const video = videoRef.current;
     if (video) {
@@ -41,6 +44,9 @@ export default function IntroVideo() {
       setIsActive(true);
       isExitingRef.current = false;
       document.body.style.overflow = "hidden";
+      if (typeof window !== "undefined") {
+        (window as unknown as { __hacksync_intro_active?: boolean }).__hacksync_intro_active = true;
+      }
       if (overlayRef.current) {
         gsap.set(overlayRef.current, { opacity: 1, scale: 1, filter: "none" });
       }
@@ -69,6 +75,11 @@ export default function IntroVideo() {
   const handleExit = () => {
     if (isExitingRef.current) return;
     isExitingRef.current = true;
+
+    if (typeof window !== "undefined") {
+      (window as unknown as { __hacksync_intro_active?: boolean }).__hacksync_intro_active = false;
+      (window as unknown as { __hacksync_intro_done?: boolean }).__hacksync_intro_done = true;
+    }
 
     // Dispatch event immediately so hero / website can orchestrate entrance
     window.dispatchEvent(new CustomEvent("hacksync-intro-complete"));
