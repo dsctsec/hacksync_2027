@@ -48,7 +48,7 @@ export default function Navbar() {
   return (
     <>
       <header
-        className={`fixed z-50 top-4 left-1/2 -translate-x-1/2 w-[95%] max-w-6xl rounded-full transition-all duration-300 bg-transparent ${
+        className={`${activeSection !== "home" && activeSection !== "domains" ? "hs-editorialNav" : ""} fixed z-50 top-4 left-1/2 -translate-x-1/2 w-[95%] max-w-6xl rounded-full transition-all duration-300 bg-transparent ${
           isScrolled
             ? "border border-emerald-500/30 py-2 px-4 md:px-6"
             : "border border-emerald-900/30 py-2.5 px-4 md:px-6"
@@ -125,6 +125,8 @@ export default function Navbar() {
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="lg:hidden relative p-2 rounded-full border border-emerald-900/50 bg-transparent text-zinc-300 hover:text-[#00ff9c] hover:border-emerald-500/50 transition-colors"
             aria-label="Toggle menu"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-navigation"
           >
             {mobileMenuOpen ? (
               <X className="w-5 h-5 text-[#00ff9c]" />
@@ -137,7 +139,9 @@ export default function Navbar() {
 
       {/* Mobile Drawer */}
       <div
-        className={`fixed inset-x-4 top-20 z-40 rounded-3xl border border-emerald-900/50 bg-black/95 backdrop-blur-2xl p-6 shadow-[0_0_40px_rgba(0,255,156,0.15)] transition-all duration-300 lg:hidden ${
+        id="mobile-navigation"
+        inert={!mobileMenuOpen}
+        className={`${activeSection !== "home" && activeSection !== "domains" ? "hs-editorialDrawer" : ""} fixed inset-x-4 top-20 z-40 rounded-3xl border border-emerald-900/50 bg-black/95 backdrop-blur-2xl p-6 shadow-[0_0_40px_rgba(0,255,156,0.15)] transition-all duration-300 lg:hidden ${
           mobileMenuOpen
             ? "opacity-100 translate-y-0 pointer-events-auto"
             : "opacity-0 -translate-y-4 pointer-events-none"
