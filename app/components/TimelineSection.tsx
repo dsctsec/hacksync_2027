@@ -1,4 +1,5 @@
-import Image from "next/image";
+import TVATimeline from "./TVATimeline";
+import styles from "./TVATimeline.module.css";
 
 interface TimelineEvent {
   time: string;
@@ -98,28 +99,18 @@ const TIMELINE_DATA: Record<
 };
 
 export default function TimelineSection() {
-  let milestone = 0;
+  const milestones = Object.values(TIMELINE_DATA).flatMap(({ label, date, events }) =>
+    events.map((event) => ({ ...event, day: label, date })),
+  );
+
   return (
-    <section id="timeline" className="hs-comic hs-timeline" aria-labelledby="timeline-title">
-      <header className="hs-timelineHeading"><p className="hs-chapter">From the first idea to the final reveal</p><h2 id="timeline-title">THE PLOT<br />UNFOLDS.</h2><p className="hs-scheduleNote">Existing schedule · 14–16 January 2026<br />Retained for reference; the 2027 event is 22–23 January.</p></header>
-      <div className="hs-timelineJourney">
-        {Object.entries(TIMELINE_DATA).map(([key, day], dayIndex) => (
-          <div className="hs-timelineDay" key={key}>
-            <div className="hs-dayHeading"><span>{day.label}</span><h3>{day.date}</h3></div>
-            <ol className="hs-milestones" start={milestone + 1}>
-              {day.events.map((event, index) => {
-                milestone += 1;
-                return <li key={event.title} className="hs-milestone">
-                  <svg className="hs-routeSegment" viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true"><path d="M500 0 C500 60 825 30 825 120 S500 180 500 240" /></svg>
-                  <span className="hs-milestoneNumber">{String(milestone).padStart(2, "0")}</span>
-                  <article className="hs-milestoneCaption"><span className="hs-eventTime">{event.time}</span><h4>{event.title}</h4><p>{event.description}</p></article>
-                  {index === 1 && <div className="hs-timelineArt"><Image src={dayIndex === 0 ? "/gallary/Tony Star ( marvel).jpg" : dayIndex === 1 ? "/gallary/Thor.jpg" : "/gallary/spiderman.jpg"} alt="" fill sizes="(max-width: 700px) 1px, 36vw" /></div>}
-                </li>;
-              })}
-            </ol>
-          </div>
-        ))}
-      </div>
+    <section id="timeline" className={styles.section} aria-labelledby="timeline-title">
+      <header className={styles.heading}>
+        <p className={styles.channel}>TVA <span /> Temporal archives</p>
+        <h2 id="timeline-title">Sacred<br />Timeline<span>.</span></h2>
+        <p className={styles.archive}>Archived schedule · 14–16 January 2026<br />HackSync 2027 takes place 22–23 January.</p>
+      </header>
+      <TVATimeline milestones={milestones} />
     </section>
   );
 }
