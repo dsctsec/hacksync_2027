@@ -1,3 +1,4 @@
+import "./components/Comic.css";
 import Navbar from "./components/Navbar";
 import HeroSection from "./components/HeroSection";
 import AboutSection from "./components/AboutSection";
@@ -17,36 +18,36 @@ export default function Home() {
       <IntroVideo />
 
       <div className="relative flex-1 w-full flex flex-col justify-between min-h-screen bg-transparent select-none">
-        {/* Floating Pill Navigation */}
+        {/* Section-aware Navigation */}
         <Navbar />
 
       <main className="relative flex-1 w-full flex flex-col bg-transparent">
         {/* 1. Hero Section with Kinetic Obys Typography & Countdown */}
         <HeroSection />
 
-        {/* 2. About Section with Bounty Cards & Parallax Core */}
+        {/* 2. Origin Story & Prize Treasury */}
         <AboutSection />
 
         {/* 3. Domains & Tracks with 3D Cyber Cards */}
         <DomainsSection />
 
-        {/* 4. Timeline Schedule with Glowing Conduit & 3 Days */}
+        {/* 4. Chronological Comic Timeline */}
         <TimelineSection />
 
         {/* 5. Sponsors & Partners Network */}
         <SponsorsSection />
 
-        {/* 6. FAQ Clearance Intel Accordions */}
+        {/* 6. Accessible FAQ Dossier */}
         <FAQSection />
 
         {/* 7. By The Numbers Stats */}
         <StatsSection />
 
-        {/* 8. Multiverse Character Dossiers Gallery */}
+        {/* 8. Multiverse Comic Gallery */}
         <GallerySection />
       </main>
 
-      {/* 9. HackSync 2.0 Footer with Doom Mask & GDG TSEC Emblem */}
+      {/* 9. Closing Panel & Event Links */}
       <Footer />
     </div>
     </>
