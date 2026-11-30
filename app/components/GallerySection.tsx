@@ -14,25 +14,25 @@ const GALLERY_IMAGES = [
     id: 1,
     name: "Doctor Doom",
     image: "/gallary/Tony Star ( marvel).jpg",
-    accent: "#00ff9c",
+    accent: "#A8C58B",
   },
   {
     id: 2,
     name: "Thor Odinson",
     image: "/gallary/Thor.jpg",
-    accent: "#38bdf8",
+    accent: "#B99A60",
   },
   {
     id: 3,
     name: "Incredible Hulk",
     image: "/gallary/hulk.jpg",
-    accent: "#4ade80",
+    accent: "#789B63",
   },
   {
     id: 4,
     name: "Spider-Man",
     image: "/gallary/spiderman.jpg",
-    accent: "#f43f5e",
+    accent: "#C3D5A4",
   },
 ];
 
@@ -169,7 +169,7 @@ export default function GallerySection() {
     <section
       id="gallery"
       ref={sectionRef}
-      className="relative z-10 w-full h-screen min-h-[100svh] bg-black overflow-hidden select-none"
+      className="relative z-10 w-full h-screen min-h-[100svh] bg-[#080A09] overflow-hidden select-none"
     >
       {/* 
         Full-Screen Gallery Stage:
@@ -178,9 +178,9 @@ export default function GallerySection() {
       <div className="relative w-full h-full overflow-hidden">
         {/* Floating Top Header: Only "MULTIVERSE GALLERY" */}
         <div className="absolute top-0 left-0 right-0 z-50 pointer-events-none pt-20 sm:pt-24 px-6 sm:px-10 md:px-14 flex items-center justify-between">
-          <h2 className="text-2xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight text-white drop-shadow-[0_4px_25px_rgba(0,0,0,0.95)]">
+          <h2 className="text-2xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight text-[#F0EEE6] drop-shadow-[0_4px_25px_rgba(0,0,0,0.95)]">
             MULTIVERSE{" "}
-            <span className="bg-gradient-to-r from-[#00ff9c] via-emerald-300 to-teal-300 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-[#A8C58B] via-[#C3D5A4] to-[#789B63] bg-clip-text text-transparent">
               GALLERY
             </span>
           </h2>
@@ -198,7 +198,7 @@ export default function GallerySection() {
               ref={(el) => {
                 slideRefs.current[index] = el;
               }}
-              className="fullscreen-gallery-slide absolute inset-0 w-full h-full overflow-hidden bg-black will-change-transform"
+              className="fullscreen-gallery-slide absolute inset-0 w-full h-full overflow-hidden bg-[#080A09] will-change-transform"
               style={{
                 zIndex: 10 + index * 10,
               }}

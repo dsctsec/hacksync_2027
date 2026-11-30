@@ -56,20 +56,20 @@ export default function FAQSection() {
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-emerald-900/60 bg-emerald-950/20 backdrop-blur-md mb-4 shadow-[0_0_15px_rgba(0,255,156,0.1)]">
-            <HelpCircle className="w-3.5 h-3.5 text-[#00ff9c]" />
-            <span className="text-xs font-mono uppercase tracking-[0.25em] text-[#00ff9c]">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#789B63]/30 bg-[#101510]/80 backdrop-blur-md mb-4 shadow-[0_0_15px_rgba(120,155,99,0.15)]">
+            <HelpCircle className="w-3.5 h-3.5 text-[#A8C58B]" />
+            <span className="text-xs font-mono uppercase tracking-[0.25em] text-[#A8C58B]">
               CLEARANCE INTEL
             </span>
           </div>
 
-          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-white mb-4">
-            FREQUENTLY ASKED <span className="bg-gradient-to-r from-[#00ff9c] to-emerald-400 bg-clip-text text-transparent">QUESTIONS</span>
+          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-[#F0EEE6] mb-4">
+            FREQUENTLY ASKED <span className="bg-gradient-to-r from-[#A8C58B] via-[#C3D5A4] to-[#789B63] bg-clip-text text-transparent">QUESTIONS</span>
           </h2>
 
-          <div className="w-24 h-1 bg-gradient-to-r from-transparent via-[#00ff9c] to-transparent mx-auto rounded-full shadow-[0_0_10px_#00ff9c]" />
+          <div className="w-24 h-1 bg-gradient-to-r from-transparent via-[#789B63]/60 to-transparent mx-auto rounded-full shadow-[0_0_10px_rgba(120,155,99,0.3)]" />
 
-          <p className="mt-4 text-xs sm:text-sm font-mono text-zinc-400 uppercase tracking-widest">
+          <p className="mt-4 text-xs sm:text-sm font-mono text-[#C5C7BD] uppercase tracking-widest">
             Everything you need to know before initiating the protocol
           </p>
         </div>
@@ -83,8 +83,8 @@ export default function FAQSection() {
                 key={index}
                 className={`rounded-2xl border transition-all duration-300 overflow-hidden ${
                   isOpen
-                    ? "border-emerald-500/50 bg-zinc-950/85 shadow-[0_0_30px_rgba(0,255,156,0.12)]"
-                    : "border-emerald-900/30 bg-zinc-950/60 hover:border-emerald-500/30"
+                    ? "border-[#789B63]/50 bg-[#101510]/90 shadow-[0_4px_25px_rgba(0,0,0,0.5)]"
+                    : "border-[#789B63]/15 bg-[#080A09]/70 hover:border-[#789B63]/30 hover:bg-[#101510]/60"
                 }`}
               >
                 <button
@@ -95,12 +95,12 @@ export default function FAQSection() {
                   <div className="flex items-center gap-3">
                     <Sparkles
                       className={`w-4 h-4 transition-colors ${
-                        isOpen ? "text-[#00ff9c]" : "text-zinc-600"
+                        isOpen ? "text-[#A8C58B]" : "text-[#596157]"
                       }`}
                     />
                     <span
                       className={`text-sm sm:text-base font-mono font-bold tracking-wide uppercase transition-colors ${
-                        isOpen ? "text-white" : "text-zinc-300"
+                        isOpen ? "text-[#F0EEE6]" : "text-[#C5C7BD]"
                       }`}
                     >
                       {faq.question}
@@ -108,10 +108,10 @@ export default function FAQSection() {
                   </div>
 
                   <div
-                    className={`w-8 h-8 rounded-full border border-emerald-900/60 flex items-center justify-center transition-transform duration-300 ${
+                    className={`w-8 h-8 rounded-full border border-[#789B63]/30 flex items-center justify-center transition-transform duration-300 ${
                       isOpen
-                        ? "rotate-180 bg-[#00ff9c]/10 text-[#00ff9c] border-emerald-500/50"
-                        : "text-zinc-500"
+                        ? "rotate-180 bg-[#789B63]/20 text-[#A8C58B] border-[#789B63]/50"
+                        : "text-[#858B80]"
                     }`}
                   >
                     <ChevronDown className="w-4 h-4" />
@@ -119,7 +119,7 @@ export default function FAQSection() {
                 </button>
 
                 {isOpen && (
-                  <div className="px-5 sm:px-6 pb-6 pt-1 text-xs sm:text-sm text-zinc-400 font-light leading-relaxed border-t border-emerald-950/40">
+                  <div className="px-5 sm:px-6 pb-6 pt-1 text-xs sm:text-sm text-[#C5C7BD] font-light leading-relaxed border-t border-[#19231C]/60">
                     <p>{faq.answer}</p>
                   </div>
                 )}

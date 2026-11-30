@@ -88,30 +88,30 @@ export default function VintageTVMonitor({
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.25;
 
-    // 3. Lighting setup tailored for retro brass, wood casing & CRT phosphor glow
-    const ambientLight = new THREE.AmbientLight(0xffffff, 1.4);
+    // 3. Lighting setup tailored for retro aged brass, dark wood casing & CRT phosphor glow
+    const ambientLight = new THREE.AmbientLight(0xffffff, 1.35);
     scene.add(ambientLight);
 
-    const hemiLight = new THREE.HemisphereLight(0xffeedd, 0x081c10, 1.0);
+    const hemiLight = new THREE.HemisphereLight(0xffeedd, 0x101510, 1.0);
     scene.add(hemiLight);
 
     // Front key light directly illuminating the vintage TV dials, knobs & frame
-    const frontLight = new THREE.DirectionalLight(0xffffff, 1.8);
+    const frontLight = new THREE.DirectionalLight(0xffffff, 1.7);
     frontLight.position.set(0, 2, 7);
     scene.add(frontLight);
 
-    // Subtle TVA emerald fill from bottom-left
-    const tvaFillLight = new THREE.DirectionalLight(0x00ff9c, 1.0);
+    // Subtle TVA muted sage / bronze fill from bottom-left
+    const tvaFillLight = new THREE.DirectionalLight(0x789b63, 0.85);
     tvaFillLight.position.set(-5, -2, 3);
     scene.add(tvaFillLight);
 
-    // Warm key light on TV casing & top dials
-    const keyLight = new THREE.DirectionalLight(0xfff4e0, 1.6);
+    // Warm champagne key light on TV casing & top dials
+    const keyLight = new THREE.DirectionalLight(0xd4be8a, 1.3);
     keyLight.position.set(4, 5, 4);
     scene.add(keyLight);
 
-    // Subtle rim backlight
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.9);
+    // Subtle aged brass rim backlight
+    const rimLight = new THREE.DirectionalLight(0xb99a60, 0.75);
     rimLight.position.set(0, -4, -3);
     scene.add(rimLight);
 
@@ -487,10 +487,10 @@ export default function VintageTVMonitor({
 
       {/* Loading state indicator before 3D model loads */}
       {!modelLoaded && !loadError && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm pointer-events-none z-10">
+        <div className="absolute inset-0 flex items-center justify-center bg-[#080A09]/70 backdrop-blur-sm pointer-events-none z-10">
           <div className="flex flex-col items-center gap-3">
-            <div className="w-8 h-8 rounded-full border-2 border-[#00ff9c] border-t-transparent animate-spin shadow-[0_0_15px_#00ff9c]" />
-            <span className="text-xs font-mono tracking-widest text-[#00ff9c] uppercase">
+            <div className="w-8 h-8 rounded-full border-2 border-[#A8C58B] border-t-transparent animate-spin shadow-[0_0_15px_rgba(168,197,139,0.3)]" />
+            <span className="text-xs font-mono tracking-widest text-[#A8C58B] uppercase">
               INITIALIZING TVA TEMPORAL MONITOR...
             </span>
           </div>
@@ -500,7 +500,7 @@ export default function VintageTVMonitor({
       {/* Graceful fallback if WebGL error occurs */}
       {loadError && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/80 pointer-events-none z-10">
-          <div className="p-4 rounded-xl border border-red-500/30 bg-black text-center text-xs font-mono text-zinc-400">
+          <div className="p-4 rounded-xl border border-red-500/30 bg-[#080A09] text-center text-xs font-mono text-[#C5C7BD]">
             {loadError}
           </div>
         </div>

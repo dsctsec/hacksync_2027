@@ -23,7 +23,7 @@ export interface TimelineEventDef {
 }
 
 export const TVA_EVENTS: TimelineEventDef[] = [
-  // DAY 1 - Golden Amber Temporal Continuum
+  // DAY 1 - Antique Gold & Sage Temporal Continuum
   {
     id: 1,
     day: 1,
@@ -35,8 +35,8 @@ export const TVA_EVENTS: TimelineEventDef[] = [
     originX: 230,
     targetX: 300,
     targetY: 340,
-    color: "#f59e0b",
-    glowColor: "rgba(245, 158, 11, 0.4)",
+    color: "#B99A60",
+    glowColor: "rgba(185, 154, 96, 0.45)",
     activationStart: 0.12,
     activationEnd: 0.22,
   },
@@ -51,8 +51,8 @@ export const TVA_EVENTS: TimelineEventDef[] = [
     originX: 360,
     targetX: 430,
     targetY: 740,
-    color: "#fbbf24",
-    glowColor: "rgba(251, 191, 36, 0.4)",
+    color: "#D4BE8A",
+    glowColor: "rgba(212, 190, 138, 0.45)",
     activationStart: 0.20,
     activationEnd: 0.30,
   },
@@ -67,8 +67,8 @@ export const TVA_EVENTS: TimelineEventDef[] = [
     originX: 490,
     targetX: 560,
     targetY: 220,
-    color: "#00ff9c",
-    glowColor: "rgba(0, 255, 156, 0.45)",
+    color: "#A8C58B",
+    glowColor: "rgba(168, 197, 139, 0.45)",
     activationStart: 0.28,
     activationEnd: 0.38,
   },
@@ -83,13 +83,13 @@ export const TVA_EVENTS: TimelineEventDef[] = [
     originX: 620,
     targetX: 690,
     targetY: 860,
-    color: "#fbbf24",
-    glowColor: "rgba(251, 191, 36, 0.4)",
+    color: "#C3D5A4",
+    glowColor: "rgba(195, 213, 164, 0.4)",
     activationStart: 0.36,
     activationEnd: 0.46,
   },
 
-  // DAY 2 - Cyan & Quantum Mint Nexus Branches
+  // DAY 2 - Deep Teal & Soft Cyan Branches
   {
     id: 5,
     day: 2,
@@ -101,8 +101,8 @@ export const TVA_EVENTS: TimelineEventDef[] = [
     originX: 820,
     targetX: 890,
     targetY: 330,
-    color: "#38bdf8",
-    glowColor: "rgba(56, 189, 248, 0.4)",
+    color: "#78A89A",
+    glowColor: "rgba(120, 168, 154, 0.45)",
     activationStart: 0.44,
     activationEnd: 0.54,
   },
@@ -117,8 +117,8 @@ export const TVA_EVENTS: TimelineEventDef[] = [
     originX: 950,
     targetX: 1020,
     targetY: 760,
-    color: "#00ff9c",
-    glowColor: "rgba(0, 255, 156, 0.4)",
+    color: "#789B63",
+    glowColor: "rgba(120, 155, 99, 0.45)",
     activationStart: 0.52,
     activationEnd: 0.62,
   },
@@ -133,8 +133,8 @@ export const TVA_EVENTS: TimelineEventDef[] = [
     originX: 1080,
     targetX: 1150,
     targetY: 200,
-    color: "#38bdf8",
-    glowColor: "rgba(56, 189, 248, 0.4)",
+    color: "#4A8576",
+    glowColor: "rgba(74, 133, 118, 0.4)",
     activationStart: 0.60,
     activationEnd: 0.70,
   },
@@ -149,13 +149,13 @@ export const TVA_EVENTS: TimelineEventDef[] = [
     originX: 1210,
     targetX: 1280,
     targetY: 880,
-    color: "#00ff9c",
-    glowColor: "rgba(0, 255, 156, 0.45)",
+    color: "#A8C58B",
+    glowColor: "rgba(168, 197, 139, 0.45)",
     activationStart: 0.68,
     activationEnd: 0.78,
   },
 
-  // DAY 3 - Multiverse Violet & Victory Gold
+  // DAY 3 - Muted Violet, Lavender & Victory Champagne
   {
     id: 9,
     day: 3,
@@ -167,8 +167,8 @@ export const TVA_EVENTS: TimelineEventDef[] = [
     originX: 1410,
     targetX: 1480,
     targetY: 270,
-    color: "#c084fc",
-    glowColor: "rgba(192, 132, 252, 0.45)",
+    color: "#8A7C9E",
+    glowColor: "rgba(138, 124, 158, 0.45)",
     activationStart: 0.76,
     activationEnd: 0.86,
   },
@@ -183,8 +183,8 @@ export const TVA_EVENTS: TimelineEventDef[] = [
     originX: 1550,
     targetX: 1630,
     targetY: 810,
-    color: "#ec4899",
-    glowColor: "rgba(236, 72, 153, 0.45)",
+    color: "#A89CB9",
+    glowColor: "rgba(168, 156, 185, 0.45)",
     activationStart: 0.82,
     activationEnd: 0.92,
   },
@@ -199,8 +199,8 @@ export const TVA_EVENTS: TimelineEventDef[] = [
     originX: 1720,
     targetX: 1800,
     targetY: 370,
-    color: "#fbbf24",
-    glowColor: "rgba(251, 191, 36, 0.5)",
+    color: "#B99A60",
+    glowColor: "rgba(185, 154, 96, 0.5)",
     activationStart: 0.88,
     activationEnd: 0.98,
   },
@@ -233,7 +233,7 @@ export class TVAScreenRenderer {
   public render(progress: number, timeSeconds = 0): void {
     const { ctx, width, height, centerY, startX, endX } = this;
 
-    // 1. Deep Phosphor CRT Background
+    // 1. Deep Phosphor CRT Background (Obsidian & Deep Forest)
     const bgGrad = ctx.createRadialGradient(
       width * 0.5,
       height * 0.5,
@@ -242,15 +242,15 @@ export class TVAScreenRenderer {
       height * 0.5,
       width * 0.65
     );
-    bgGrad.addColorStop(0, "#0a1315");
-    bgGrad.addColorStop(0.65, "#06090a");
-    bgGrad.addColorStop(1, "#020304");
+    bgGrad.addColorStop(0, "#080A09");
+    bgGrad.addColorStop(0.65, "#050706");
+    bgGrad.addColorStop(1, "#020302");
 
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
     // 2. Subtle Coordinate Grid
-    ctx.strokeStyle = "rgba(0, 255, 156, 0.045)";
+    ctx.strokeStyle = "rgba(168, 197, 139, 0.05)";
     ctx.lineWidth = 1;
 
     const gridStepX = 120;
@@ -275,28 +275,28 @@ export class TVAScreenRenderer {
     const currentX = startX + (endX - startX) * mainLineRatio;
 
     if (mainLineRatio > 0.005) {
-      // Glow pass (Wide)
+      // Glow pass (Wide: Muted Emerald)
       ctx.save();
       ctx.beginPath();
       ctx.moveTo(startX, centerY);
       ctx.lineTo(currentX, centerY);
-      ctx.strokeStyle = "rgba(0, 255, 156, 0.18)";
+      ctx.strokeStyle = "rgba(120, 155, 99, 0.20)";
       ctx.lineWidth = 16;
       ctx.stroke();
 
-      // Glow pass (Medium)
+      // Glow pass (Medium: Sage)
       ctx.beginPath();
       ctx.moveTo(startX, centerY);
       ctx.lineTo(currentX, centerY);
-      ctx.strokeStyle = "rgba(0, 255, 156, 0.65)";
+      ctx.strokeStyle = "rgba(168, 197, 139, 0.60)";
       ctx.lineWidth = 6;
       ctx.stroke();
 
-      // Core white laser
+      // Core warm ivory laser
       ctx.beginPath();
       ctx.moveTo(startX, centerY);
       ctx.lineTo(currentX, centerY);
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.95)";
+      ctx.strokeStyle = "rgba(240, 238, 230, 0.95)";
       ctx.lineWidth = 2.5;
       ctx.stroke();
       ctx.restore();
@@ -306,8 +306,8 @@ export class TVAScreenRenderer {
         ctx.save();
         ctx.beginPath();
         ctx.arc(currentX, centerY, 8, 0, Math.PI * 2);
-        ctx.fillStyle = "#ffffff";
-        ctx.shadowColor = "#00ff9c";
+        ctx.fillStyle = "#F0EEE6";
+        ctx.shadowColor = "#A8C58B";
         ctx.shadowBlur = 20;
         ctx.fill();
         ctx.restore();
@@ -345,38 +345,38 @@ export class TVAScreenRenderer {
 
     // Top status strip
     ctx.font = "bold 18px 'Courier New', monospace";
-    ctx.fillStyle = "#00ff9c";
+    ctx.fillStyle = "#B99A60";
     ctx.fillText("[ TVA TEMPORAL SURVEILLANCE UNIT // SEC-616 ]", 80, 52);
 
     ctx.font = "16px 'Courier New', monospace";
-    ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+    ctx.fillStyle = "rgba(240, 238, 230, 0.75)";
     ctx.fillText("SACRED TIMELINE // HACKSYNC 2.0 PROTOCOL", 800, 52);
 
     // Active status pill
     const pulseAlpha = 0.7 + Math.sin(time * 4) * 0.3;
-    ctx.fillStyle = `rgba(0, 255, 156, ${pulseAlpha})`;
+    ctx.fillStyle = `rgba(168, 197, 139, ${pulseAlpha})`;
     ctx.beginPath();
     ctx.arc(1740, 48, 6, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.font = "bold 15px 'Courier New', monospace";
-    ctx.fillStyle = "#00ff9c";
+    ctx.fillStyle = "#A8C58B";
     ctx.fillText(progress > 0.85 ? "TIMELINE // COMPLETED" : "MONITORING // ACTIVE", 1756, 52);
 
     // Day region markers along top of timeline
     ctx.font = "bold 14px 'Courier New', monospace";
-    ctx.fillStyle = "rgba(245, 158, 11, 0.8)";
+    ctx.fillStyle = "rgba(185, 154, 96, 0.85)";
     ctx.fillText("DAY 01 - INCEPTION", 230, 85);
 
-    ctx.fillStyle = "rgba(56, 189, 248, 0.8)";
+    ctx.fillStyle = "rgba(120, 168, 154, 0.85)";
     ctx.fillText("DAY 02 - ACCELERATION", 820, 85);
 
-    ctx.fillStyle = "rgba(192, 132, 252, 0.8)";
+    ctx.fillStyle = "rgba(168, 156, 185, 0.85)";
     ctx.fillText("DAY 03 - GLORY & CLIMAX", 1410, 85);
 
     // Bottom telemetry line
     ctx.font = "14px 'Courier New', monospace";
-    ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+    ctx.fillStyle = "rgba(197, 199, 189, 0.50)";
     ctx.fillText("CHRONO COORD: 14.01.2026 -> 16.01.2026", 80, height - 35);
     ctx.fillText(`VARIANCE SYNC: ${Math.round(progress * 100)}%`, 860, height - 35);
     ctx.fillText("STABILITY THRESHOLD: NOMINAL [NO PRUNING REQUIRED]", 1420, height - 35);
@@ -494,7 +494,7 @@ export class TVAScreenRenderer {
     ctx.rotate(Math.PI / 4);
     ctx.fillStyle = color;
     ctx.fillRect(-5, -5, 10, 10);
-    ctx.strokeStyle = "#ffffff";
+    ctx.strokeStyle = "rgba(240, 238, 230, 0.85)";
     ctx.lineWidth = 1.5;
     ctx.strokeRect(-8, -8, 16, 16);
     ctx.restore();
@@ -505,8 +505,8 @@ export class TVAScreenRenderer {
     const cardX = targetX - 20;
     const cardY = isAbove ? targetY - cardHeight - 16 : targetY + 16;
 
-    // Card Background Box with glass border
-    ctx.fillStyle = "rgba(10, 15, 18, 0.88)";
+    // Card Background Box with glass border (Black Forest)
+    ctx.fillStyle = "rgba(16, 21, 16, 0.94)";
     ctx.strokeStyle = color;
     ctx.lineWidth = 1.5;
 
@@ -533,14 +533,14 @@ export class TVAScreenRenderer {
 
     // Event Title
     ctx.font = "bold 15px 'Courier New', monospace";
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = "#F0EEE6";
     // Truncate if too long
     const displayTitle = title.length > 22 ? title.substring(0, 20) + "…" : title;
     ctx.fillText(displayTitle, cardX + 12, cardY + 44);
 
     // Sub-badge Tag
     ctx.font = "bold 10px 'Courier New', monospace";
-    ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+    ctx.fillStyle = "rgba(197, 199, 189, 0.80)";
     ctx.fillText(tag, cardX + 12, cardY + 62);
 
     ctx.restore();

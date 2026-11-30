@@ -156,14 +156,14 @@ export default function IntroVideo() {
         <button
           type="button"
           onClick={handleToggleSound}
-          className="pointer-events-auto p-2.5 sm:p-3 rounded-full border border-white/20 bg-black/60 backdrop-blur-md hover:bg-black/90 hover:border-[#00ff9c]/50 text-white transition-all duration-300 shadow-lg flex items-center justify-center group active:scale-95"
+          className="pointer-events-auto p-2.5 sm:p-3 rounded-full border border-[#789B63]/30 bg-[#080A09]/70 backdrop-blur-md hover:bg-[#101510]/90 hover:border-[#A8C58B]/60 text-[#F0EEE6] transition-all duration-300 shadow-lg flex items-center justify-center group active:scale-95"
           title={isMuted ? "Enable sound" : "Disable sound"}
           aria-label={isMuted ? "Enable sound" : "Disable sound"}
         >
           {isMuted ? (
-            <VolumeX className="w-5 h-5 text-zinc-400 group-hover:text-rose-400 transition-colors" />
+            <VolumeX className="w-5 h-5 text-[#858B80] group-hover:text-rose-400 transition-colors" />
           ) : (
-            <Volume2 className="w-5 h-5 text-[#00ff9c] group-hover:scale-110 transition-transform" />
+            <Volume2 className="w-5 h-5 text-[#A8C58B] group-hover:scale-110 transition-transform" />
           )}
         </button>
 
@@ -174,7 +174,7 @@ export default function IntroVideo() {
             e.stopPropagation();
             handleExit();
           }}
-          className="pointer-events-auto px-4 py-2 rounded-full border border-white/20 bg-black/60 backdrop-blur-md hover:bg-black/90 hover:border-[#00ff9c]/50 text-xs font-mono uppercase tracking-widest text-zinc-300 hover:text-white transition-all duration-300 shadow-lg active:scale-95"
+          className="pointer-events-auto px-4 py-2 rounded-full border border-[#789B63]/30 bg-[#080A09]/70 backdrop-blur-md hover:bg-[#101510]/90 hover:border-[#A8C58B]/60 text-xs font-mono uppercase tracking-widest text-[#C5C7BD] hover:text-[#F0EEE6] transition-all duration-300 shadow-lg active:scale-95"
         >
           Skip
         </button>

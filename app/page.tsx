@@ -1,7 +1,6 @@
 import Navbar from "./components/Navbar";
-import HeroSection from "./components/HeroSection";
-import AboutSection from "./components/AboutSection";
-import DomainsSection from "./components/DomainsSection";
+import HeroAboutSection from "./components/HeroAboutSection";
+import DomainsSection from "./components/domains/DomainsSection";
 import TimelineSection from "./components/TimelineSection";
 import SponsorsSection from "./components/SponsorsSection";
 import FAQSection from "./components/FAQSection";
@@ -21,13 +20,10 @@ export default function Home() {
         <Navbar />
 
       <main className="relative flex-1 w-full flex flex-col bg-transparent">
-        {/* 1. Hero Section with Kinetic Obys Typography & Countdown */}
-        <HeroSection />
+        {/* 1. Cinematic Hero-to-About 3D Shrinking Rectangle Transition & Parallax Flow */}
+        <HeroAboutSection />
 
-        {/* 2. About Section with Bounty Cards & Parallax Core */}
-        <AboutSection />
-
-        {/* 3. Domains & Tracks with 3D Cyber Cards */}
+        {/* 2. Domains & Tracks with 3D Cyber Cards */}
         <DomainsSection />
 
         {/* 4. Timeline Schedule with Glowing Conduit & 3 Days */}

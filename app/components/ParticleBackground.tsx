@@ -175,9 +175,9 @@ interface NebulaLayerConfig {
 }
 
 const NEBULA_LAYERS: NebulaLayerConfig[] = [
-  { z: -7, w: 46, h: 28, scale: 2.1, speed: 0.5, opacity: 0.2, additive: true, color: "#063a27", color2: "#0e6b47", seed: 0 },
-  { z: -4, w: 38, h: 24, scale: 2.6, speed: 0.85, opacity: 0.16, additive: true, color: "#0a5236", color2: "#18a06e", seed: 3.1 },
-  { z: -1.5, w: 30, h: 19, scale: 3.2, speed: 1.2, opacity: 0.12, additive: true, color: "#0a6b45", color2: "#2bd694", seed: 6.2 },
+  { z: -7, w: 46, h: 28, scale: 2.1, speed: 0.5, opacity: 0.2, additive: true, color: "#101510", color2: "#19231C", seed: 0 },
+  { z: -4, w: 38, h: 24, scale: 2.6, speed: 0.85, opacity: 0.16, additive: true, color: "#19231C", color2: "#263329", seed: 3.1 },
+  { z: -1.5, w: 30, h: 19, scale: 3.2, speed: 1.2, opacity: 0.12, additive: true, color: "#263329", color2: "#344A36", seed: 6.2 },
 ];
 
 function createParticleSystem(options: {
@@ -321,12 +321,12 @@ export default function ParticleBackground() {
     });
     scene.add(nebulaGroup);
 
-    // Dust Particles (Crisp sparkling cosmic stars and dust - optimized particle count)
+    // Dust Particles (Refined sage & pale sage cosmic dust)
     const dust = createParticleSystem({
       count: 2800,
       mode: "dust",
-      colorA: "#00ff9c",
-      colorB: "#9dffd6",
+      colorA: "#A8C58B",
+      colorB: "#C3D5A4",
       size: 4.6,
       spread: [38, 22, 18],
       drift: 1,
@@ -334,18 +334,18 @@ export default function ParticleBackground() {
     });
     scene.add(dust.points);
 
-    // Ember Particles (Rising upwards through space - optimized particle count)
+    // Ember Particles (Rising embers in muted emerald & champagne brass)
     const ember = createParticleSystem({
       count: 500,
       mode: "ember",
-      colorA: "#12b877",
-      colorB: "#d7ffef",
+      colorA: "#789B63",
+      colorB: "#D4BE8A",
       size: 6.0,
       spread: [26, 20, 9],
       rise: 1.5,
       drift: 0.6,
       mouseStrength: 0.5,
-      opacity: 0.9,
+      opacity: 0.85,
     });
     scene.add(ember.points);
 

@@ -3,12 +3,12 @@ import Image from "next/image";
 
 export default function Footer() {
   return (
-    <footer className="relative w-full bg-transparent border-t border-emerald-900/40 overflow-hidden select-none">
+    <footer className="relative w-full bg-transparent border-t border-[#789B63]/20 overflow-hidden select-none">
       {/* Subtle top edge glow */}
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#00ff9c]/50 to-transparent shadow-[0_0_15px_rgba(0,255,156,0.3)] pointer-events-none" />
+      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#789B63]/40 to-transparent shadow-[0_0_15px_rgba(120,155,99,0.2)] pointer-events-none" />
 
       {/* Ambient glass tint that preserves the dark particle void */}
-      <div className="absolute inset-0 bg-black/20 backdrop-blur-[2px] pointer-events-none" />
+      <div className="absolute inset-0 bg-[#080A09]/40 backdrop-blur-[2px] pointer-events-none" />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16">
         {/* Top Columns Grid */}
@@ -16,17 +16,17 @@ export default function Footer() {
           {/* Brand & Socials Column */}
           <div className="lg:col-span-2 text-center sm:text-left flex flex-col items-center sm:items-start">
             <div className="flex items-center gap-2 mb-3">
-              <span className="text-xs font-mono uppercase tracking-[0.3em] text-[#00ff9c]/80 flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#00ff9c] animate-pulse" />
-                HackSync <span className="text-[#00ff9c] font-bold">II</span>
+              <span className="text-xs font-mono uppercase tracking-[0.3em] text-[#A8C58B] flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#A8C58B] animate-pulse" />
+                HackSync <span className="text-[#A8C58B] font-bold">II</span>
               </span>
             </div>
 
-            <h3 className="text-3xl md:text-4xl lg:text-5xl font-black tracking-wider uppercase text-white drop-shadow-[0_0_25px_rgba(0,255,156,0.3)] mb-3">
-              HackSync <span className="text-[#00ff9c]">2.0</span>
+            <h3 className="text-3xl md:text-4xl lg:text-5xl font-black tracking-wider uppercase text-[#F0EEE6] drop-shadow-[0_0_25px_rgba(120,155,99,0.25)] mb-3">
+              HackSync <span className="text-[#A8C58B]">2.0</span>
             </h3>
 
-            <p className="text-zinc-400 text-sm md:text-base leading-relaxed mb-6 max-w-md">
+            <p className="text-[#C5C7BD] text-sm md:text-base leading-relaxed mb-6 max-w-md">
               A 24-hour hackathon bringing together the finest minds to build,
               innovate, and conquer the digital frontier.
             </p>
@@ -39,9 +39,9 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
-                className="group relative w-11 h-11 rounded-full border border-emerald-500/30 bg-black/40 backdrop-blur-md flex items-center justify-center text-zinc-400 transition-all duration-300 hover:scale-110 hover:border-[#00ff9c] hover:text-[#00ff9c] hover:shadow-[0_0_20px_rgba(0,255,156,0.4)] overflow-hidden"
+                className="group relative w-11 h-11 rounded-full border border-[#789B63]/30 bg-[#101510]/60 backdrop-blur-md flex items-center justify-center text-[#858B80] transition-all duration-300 hover:scale-110 hover:border-[#A8C58B] hover:text-[#A8C58B] hover:shadow-[0_0_20px_rgba(168,197,139,0.3)] overflow-hidden"
               >
-                <div className="absolute inset-0 bg-gradient-to-br from-[#00ff9c]/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                <div className="absolute inset-0 bg-gradient-to-br from-[#789B63]/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <svg
                   className="relative z-10 w-5 h-5 transition-transform duration-300 group-hover:scale-110"
                   stroke="currentColor"
@@ -60,9 +60,9 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
-                className="group relative w-11 h-11 rounded-full border border-emerald-500/30 bg-black/40 backdrop-blur-md flex items-center justify-center text-zinc-400 transition-all duration-300 hover:scale-110 hover:border-[#00ff9c] hover:text-[#00ff9c] hover:shadow-[0_0_20px_rgba(0,255,156,0.4)] overflow-hidden"
+                className="group relative w-11 h-11 rounded-full border border-[#789B63]/30 bg-[#101510]/60 backdrop-blur-md flex items-center justify-center text-[#858B80] transition-all duration-300 hover:scale-110 hover:border-[#A8C58B] hover:text-[#A8C58B] hover:shadow-[0_0_20px_rgba(168,197,139,0.3)] overflow-hidden"
               >
-                <div className="absolute inset-0 bg-gradient-to-br from-[#00ff9c]/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                <div className="absolute inset-0 bg-gradient-to-br from-[#789B63]/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <svg
                   className="relative z-10 w-5 h-5 transition-transform duration-300 group-hover:scale-110"
                   stroke="currentColor"
@@ -81,9 +81,9 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Email"
-                className="group relative w-11 h-11 rounded-full border border-emerald-500/30 bg-black/40 backdrop-blur-md flex items-center justify-center text-zinc-400 transition-all duration-300 hover:scale-110 hover:border-[#00ff9c] hover:text-[#00ff9c] hover:shadow-[0_0_20px_rgba(0,255,156,0.4)] overflow-hidden"
+                className="group relative w-11 h-11 rounded-full border border-[#789B63]/30 bg-[#101510]/60 backdrop-blur-md flex items-center justify-center text-[#858B80] transition-all duration-300 hover:scale-110 hover:border-[#A8C58B] hover:text-[#A8C58B] hover:shadow-[0_0_20px_rgba(168,197,139,0.3)] overflow-hidden"
               >
-                <div className="absolute inset-0 bg-gradient-to-br from-[#00ff9c]/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                <div className="absolute inset-0 bg-gradient-to-br from-[#789B63]/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <svg
                   className="relative z-10 w-5 h-5 transition-transform duration-300 group-hover:scale-110"
                   stroke="currentColor"
@@ -102,9 +102,9 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"
-                className="group relative w-11 h-11 rounded-full border border-emerald-500/30 bg-black/40 backdrop-blur-md flex items-center justify-center text-zinc-400 transition-all duration-300 hover:scale-110 hover:border-[#00ff9c] hover:text-[#00ff9c] hover:shadow-[0_0_20px_rgba(0,255,156,0.4)] overflow-hidden"
+                className="group relative w-11 h-11 rounded-full border border-[#789B63]/30 bg-[#101510]/60 backdrop-blur-md flex items-center justify-center text-[#858B80] transition-all duration-300 hover:scale-110 hover:border-[#A8C58B] hover:text-[#A8C58B] hover:shadow-[0_0_20px_rgba(168,197,139,0.3)] overflow-hidden"
               >
-                <div className="absolute inset-0 bg-gradient-to-br from-[#00ff9c]/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                <div className="absolute inset-0 bg-gradient-to-br from-[#789B63]/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <svg
                   className="relative z-10 w-5 h-5 transition-transform duration-300 group-hover:scale-110"
                   stroke="currentColor"
@@ -121,7 +121,7 @@ export default function Footer() {
 
           {/* Quick Links Column */}
           <div className="text-center sm:text-left">
-            <h4 className="text-xs font-mono uppercase tracking-[0.25em] text-[#00ff9c] mb-4 drop-shadow-[0_0_10px_rgba(0,255,156,0.3)]">
+            <h4 className="text-xs font-mono uppercase tracking-[0.25em] text-[#A8C58B] mb-4 drop-shadow-[0_0_10px_rgba(168,197,139,0.25)]">
               Quick Links
             </h4>
             <ul className="space-y-3 font-mono text-sm">
@@ -134,13 +134,13 @@ export default function Footer() {
                 <li key={link.name}>
                   <a
                     href={link.href}
-                    className="group inline-flex items-center gap-1.5 text-zinc-400 hover:text-[#00ff9c] transition-all duration-200"
+                    className="group inline-flex items-center gap-1.5 text-[#C5C7BD] hover:text-[#A8C58B] transition-all duration-200"
                   >
                     <span className="relative">
                       {link.name}
-                      <span className="absolute bottom-0 left-0 w-0 h-px bg-[#00ff9c] group-hover:w-full transition-all duration-300 shadow-[0_0_8px_rgba(0,255,156,0.8)]" />
+                      <span className="absolute bottom-0 left-0 w-0 h-px bg-[#A8C58B] group-hover:w-full transition-all duration-300 shadow-[0_0_8px_rgba(168,197,139,0.6)]" />
                     </span>
-                    <span className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 text-[#00ff9c] text-xs">
+                    <span className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 text-[#A8C58B] text-xs">
                       →
                     </span>
                   </a>
@@ -151,7 +151,7 @@ export default function Footer() {
 
           {/* Resources Column */}
           <div className="text-center sm:text-left">
-            <h4 className="text-xs font-mono uppercase tracking-[0.25em] text-[#00ff9c] mb-4 drop-shadow-[0_0_10px_rgba(0,255,156,0.3)]">
+            <h4 className="text-xs font-mono uppercase tracking-[0.25em] text-[#A8C58B] mb-4 drop-shadow-[0_0_10px_rgba(168,197,139,0.25)]">
               Resources
             </h4>
             <ul className="space-y-3 font-mono text-sm">
@@ -164,13 +164,13 @@ export default function Footer() {
                 <li key={link.name}>
                   <a
                     href={link.href}
-                    className="group inline-flex items-center gap-1.5 text-zinc-400 hover:text-[#00ff9c] transition-all duration-200"
+                    className="group inline-flex items-center gap-1.5 text-[#C5C7BD] hover:text-[#A8C58B] transition-all duration-200"
                   >
                     <span className="relative">
                       {link.name}
-                      <span className="absolute bottom-0 left-0 w-0 h-px bg-[#00ff9c] group-hover:w-full transition-all duration-300 shadow-[0_0_8px_rgba(0,255,156,0.8)]" />
+                      <span className="absolute bottom-0 left-0 w-0 h-px bg-[#A8C58B] group-hover:w-full transition-all duration-300 shadow-[0_0_8px_rgba(168,197,139,0.6)]" />
                     </span>
-                    <span className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 text-[#00ff9c] text-xs">
+                    <span className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 text-[#A8C58B] text-xs">
                       →
                     </span>
                   </a>
@@ -184,12 +184,12 @@ export default function Footer() {
         <div className="relative my-8 md:my-12">
           {/* Subtle glowing horizontal divider line */}
           <div className="absolute inset-0 flex items-center">
-            <div className="w-full h-px bg-gradient-to-r from-transparent via-emerald-500/30 to-transparent shadow-[0_0_12px_rgba(0,255,156,0.2)]" />
+            <div className="w-full h-px bg-gradient-to-r from-transparent via-[#789B63]/35 to-transparent shadow-[0_0_12px_rgba(120,155,99,0.2)]" />
           </div>
 
           {/* Centered Doctor Doom Mask Box */}
           <div className="relative flex justify-center">
-            <div className="group relative p-1.5 rounded-xl bg-black/80 border border-emerald-500/40 backdrop-blur-md shadow-[0_0_25px_rgba(0,255,156,0.2)] hover:border-[#00ff9c] hover:shadow-[0_0_35px_rgba(0,255,156,0.45)] transition-all duration-300">
+            <div className="group relative p-1.5 rounded-xl bg-[#101510]/90 border border-[#789B63]/40 backdrop-blur-md shadow-[0_0_25px_rgba(0,0,0,0.5)] hover:border-[#A8C58B] hover:shadow-[0_0_35px_rgba(168,197,139,0.3)] transition-all duration-300">
               <div className="relative w-10 h-10 md:w-12 md:h-12 overflow-hidden rounded-lg">
                 <Image
                   src="/doom_mask.jpg"
@@ -205,8 +205,8 @@ export default function Footer() {
 
         {/* Powered By GDG TSEC Badge */}
         <div className="flex justify-center mb-8">
-          <div className="group relative inline-flex items-center gap-3 px-6 py-2.5 rounded-full border border-emerald-500/30 bg-black/50 backdrop-blur-md shadow-[0_0_20px_rgba(0,255,156,0.12)] hover:border-emerald-400/80 hover:shadow-[0_0_30px_rgba(0,255,156,0.3)] transition-all duration-300">
-            <span className="text-xs font-mono uppercase tracking-[0.2em] text-zinc-400 group-hover:text-zinc-200 transition-colors">
+          <div className="group relative inline-flex items-center gap-3 px-6 py-2.5 rounded-full border border-[#789B63]/30 bg-[#101510]/70 backdrop-blur-md shadow-[0_0_20px_rgba(0,0,0,0.4)] hover:border-[#A8C58B]/60 hover:shadow-[0_0_30px_rgba(120,155,99,0.25)] transition-all duration-300">
+            <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#858B80] group-hover:text-[#C5C7BD] transition-colors">
               Powered by
             </span>
             <Image
@@ -214,25 +214,25 @@ export default function Footer() {
               alt="GDG TSEC Logo"
               width={32}
               height={32}
-              className="w-5 h-5 object-contain group-hover:scale-110 transition-transform duration-300 drop-shadow-[0_0_8px_rgba(0,255,156,0.4)]"
+              className="w-5 h-5 object-contain group-hover:scale-110 transition-transform duration-300 drop-shadow-[0_0_8px_rgba(168,197,139,0.3)]"
             />
-            <span className="text-xs md:text-sm font-semibold tracking-wider text-[#00ff9c] drop-shadow-[0_0_10px_rgba(0,255,156,0.3)]">
+            <span className="text-xs md:text-sm font-semibold tracking-wider text-[#A8C58B] drop-shadow-[0_0_10px_rgba(168,197,139,0.25)]">
               GDG TSEC
             </span>
           </div>
         </div>
 
         {/* Bottom Copyright & Branding Line */}
-        <div className="flex flex-col sm:flex-row justify-between items-center gap-3 pt-6 border-t border-emerald-950/40 text-xs font-mono text-zinc-500 text-center sm:text-left">
+        <div className="flex flex-col sm:flex-row justify-between items-center gap-3 pt-6 border-t border-[#19231C]/60 text-xs font-mono text-[#858B80] text-center sm:text-left">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-zinc-300 tracking-wider">
+            <span className="font-semibold text-[#C5C7BD] tracking-wider">
               GDG TSEC
             </span>
-            <span className="text-emerald-500/60">•</span>
+            <span className="text-[#789B63]/60">•</span>
             <span>© 2026 HackSync 2.0. All rights reserved.</span>
           </div>
 
-          <div className="text-zinc-600 text-[11px] tracking-widest uppercase">
+          <div className="text-[#596157] text-[11px] tracking-widest uppercase">
             Designed for HackSync 2.0
           </div>
         </div>

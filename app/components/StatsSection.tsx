@@ -324,28 +324,28 @@ export default function StatsSection() {
                 return (
                   <div
                     key={stat.label}
-                    className="portal-stat-card group relative rounded-2xl sm:rounded-3xl border border-black/25 bg-black/90 backdrop-blur-xl p-4 sm:p-6 text-center shadow-[0_15px_35px_rgba(0,0,0,0.35)] hover:bg-black hover:border-black hover:shadow-[0_20px_45px_rgba(0,0,0,0.5)] transition-all duration-300 transform flex flex-col justify-between opacity-0"
+                    className="portal-stat-card group relative rounded-2xl sm:rounded-3xl border border-black/25 bg-[#101510]/95 backdrop-blur-xl p-4 sm:p-6 text-center shadow-[0_15px_35px_rgba(0,0,0,0.4)] hover:bg-[#080A09] hover:border-[#19231C] hover:shadow-[0_20px_45px_rgba(0,0,0,0.55)] transition-all duration-300 transform flex flex-col justify-between opacity-0"
                   >
                     <div>
-                      <div className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-3 sm:mb-4 rounded-xl border border-[#00ff9c]/40 bg-emerald-950/60 flex items-center justify-center shadow-[0_0_15px_rgba(0,255,156,0.3)] group-hover:scale-110 transition-transform">
-                        <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-[#00ff9c]" />
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-3 sm:mb-4 rounded-xl border border-[#789B63]/40 bg-[#19231C]/80 flex items-center justify-center shadow-[0_0_15px_rgba(120,155,99,0.3)] group-hover:scale-110 transition-transform">
+                        <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-[#A8C58B]" />
                       </div>
 
-                      <span className="text-3xl sm:text-4xl md:text-5xl font-black font-mono text-white group-hover:text-[#00ff9c] transition-colors tracking-tight block mb-1 sm:mb-2">
+                      <span className="text-3xl sm:text-4xl md:text-5xl font-black font-mono text-[#F0EEE6] group-hover:text-[#A8C58B] transition-colors tracking-tight block mb-1 sm:mb-2">
                         {stat.value}
                       </span>
 
-                      <h3 className="text-[11px] sm:text-xs font-mono font-bold tracking-widest uppercase text-emerald-400 mb-2">
+                      <h3 className="text-[11px] sm:text-xs font-mono font-bold tracking-widest uppercase text-[#A8C58B] mb-2">
                         {stat.label}
                       </h3>
 
-                      <p className="text-[11px] sm:text-xs text-zinc-300 font-light leading-relaxed hidden sm:block">
+                      <p className="text-[11px] sm:text-xs text-[#C5C7BD] font-light leading-relaxed hidden sm:block">
                         {stat.description}
                       </p>
                     </div>
 
-                    <div className="pt-3 sm:pt-4 mt-3 sm:mt-5 border-t border-zinc-800 flex items-center justify-center gap-1.5 text-[9px] sm:text-[10px] font-mono text-emerald-400 uppercase font-medium">
-                      <Flame className="w-3 h-3 text-[#00ff9c]" />
+                    <div className="pt-3 sm:pt-4 mt-3 sm:mt-5 border-t border-[#263329]/70 flex items-center justify-center gap-1.5 text-[9px] sm:text-[10px] font-mono text-[#789B63] uppercase font-medium">
+                      <Flame className="w-3 h-3 text-[#A8C58B]" />
                       <span>METRIC 0{idx + 1} VERIFIED</span>
                     </div>
                   </div>

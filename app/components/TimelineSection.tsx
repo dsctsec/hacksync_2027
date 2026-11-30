@@ -164,19 +164,19 @@ export default function TimelineSection() {
       >
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-white mb-4">
+            <h2 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-[#F0EEE6] mb-4">
               MISSION{" "}
-              <span className="bg-gradient-to-r from-[#00ff9c] to-emerald-400 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-[#A8C58B] via-[#C3D5A4] to-[#789B63] bg-clip-text text-transparent">
                 TIMELINE
               </span>
             </h2>
-            <p className="text-xs sm:text-sm font-mono text-zinc-400 uppercase tracking-widest">
+            <p className="text-xs sm:text-sm font-mono text-[#C5C7BD] uppercase tracking-widest">
               24 Hours of Precision-Engineered Execution
             </p>
           </div>
 
           <div className="flex justify-center mb-12">
-            <div className="inline-flex p-1.5 rounded-2xl border border-emerald-900/50 bg-black/80">
+            <div className="inline-flex p-1.5 rounded-2xl border border-[#789B63]/25 bg-[#101510]/90">
               {(["day1", "day2", "day3"] as const).map((dayKey) => {
                 const day = TIMELINE_DATA[dayKey];
                 const isActive = activeDay === dayKey;
@@ -187,8 +187,8 @@ export default function TimelineSection() {
                     onClick={() => setActiveDay(dayKey)}
                     className={`px-5 py-2 rounded-xl font-mono text-xs uppercase font-bold transition-all ${
                       isActive
-                        ? "text-black bg-[#00ff9c]"
-                        : "text-zinc-400 hover:text-white"
+                        ? "text-[#080A09] bg-[#A8C58B]"
+                        : "text-[#858B80] hover:text-[#F0EEE6]"
                     }`}
                   >
                     {day.label}
@@ -202,13 +202,13 @@ export default function TimelineSection() {
             {currentSchedule.events.map((evt, idx) => (
               <div
                 key={idx}
-                className="p-6 rounded-2xl border border-emerald-500/20 bg-zinc-950/80 text-left"
+                className="p-6 rounded-2xl border border-[#789B63]/20 bg-[#101510]/80 text-left"
               >
-                <div className="text-xs font-mono text-[#00ff9c] mb-2 font-bold">
+                <div className="text-xs font-mono text-[#A8C58B] mb-2 font-bold">
                   {evt.time}
                 </div>
-                <h3 className="text-lg font-bold text-white mb-2">{evt.title}</h3>
-                <p className="text-sm text-zinc-400">{evt.description}</p>
+                <h3 className="text-lg font-bold text-[#F0EEE6] mb-2">{evt.title}</h3>
+                <p className="text-sm text-[#C5C7BD]">{evt.description}</p>
               </div>
             ))}
           </div>
@@ -254,16 +254,16 @@ export default function TimelineSection() {
           transform: `translateY(${scrollProgress * -20}px)`,
         }}
       >
-        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-emerald-900/60 bg-black/60 backdrop-blur-md mb-2 shadow-[0_0_15px_rgba(0,255,156,0.15)]">
-          <CalendarDays className="w-3.5 h-3.5 text-[#00ff9c]" />
-          <span className="text-[11px] font-mono uppercase tracking-[0.25em] text-[#00ff9c] font-bold">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#806B45]/40 bg-[#101510]/80 backdrop-blur-md mb-2 shadow-[0_0_15px_rgba(185,154,96,0.15)]">
+          <CalendarDays className="w-3.5 h-3.5 text-[#B99A60]" />
+          <span className="text-[11px] font-mono uppercase tracking-[0.25em] text-[#B99A60] font-bold">
             TVA PROTOCOL // SACRED TIMELINE
           </span>
         </div>
 
-        <h2 className="text-2xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight text-white drop-shadow-[0_4px_25px_rgba(0,0,0,0.95)]">
+        <h2 className="text-2xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight text-[#F0EEE6] drop-shadow-[0_4px_25px_rgba(0,0,0,0.95)]">
           MISSION{" "}
-          <span className="bg-gradient-to-r from-[#00ff9c] via-emerald-300 to-teal-300 bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-[#B99A60] via-[#D4BE8A] to-[#A8C58B] bg-clip-text text-transparent">
             TIMELINE
           </span>
         </h2>
@@ -278,9 +278,9 @@ export default function TimelineSection() {
         }}
       >
         {/* Left: Live Chrono Status */}
-        <div className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-white/10 bg-black/70 backdrop-blur-md shadow-lg pointer-events-auto">
-          <Radio className="w-3.5 h-3.5 text-[#00ff9c] animate-pulse" />
-          <span className="text-[10px] sm:text-xs font-mono font-bold text-zinc-300 tracking-wider">
+        <div className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-white/10 bg-[#101510]/85 backdrop-blur-md shadow-lg pointer-events-auto">
+          <Radio className="w-3.5 h-3.5 text-[#A8C58B] animate-pulse" />
+          <span className="text-[10px] sm:text-xs font-mono font-bold text-[#C5C7BD] tracking-wider">
             {activePhaseLabel}
           </span>
         </div>
@@ -289,16 +289,16 @@ export default function TimelineSection() {
         <button
           type="button"
           onClick={() => setShowFullDossier(!showFullDossier)}
-          className="group inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-emerald-500/40 bg-black/75 hover:bg-emerald-950/40 hover:border-emerald-400 text-xs font-mono font-bold text-white transition-all shadow-[0_0_20px_rgba(0,255,156,0.15)] pointer-events-auto cursor-pointer"
+          className="group inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#806B45]/40 bg-[#101510]/80 hover:bg-[#19231C]/60 hover:border-[#B99A60] text-xs font-mono font-bold text-[#D4BE8A] transition-all shadow-[0_0_20px_rgba(185,154,96,0.15)] pointer-events-auto cursor-pointer"
         >
-          <Sparkles className="w-3.5 h-3.5 text-[#00ff9c] group-hover:scale-110 transition-transform" />
-          <span className="text-[#00ff9c]">
+          <Sparkles className="w-3.5 h-3.5 text-[#B99A60] group-hover:scale-110 transition-transform" />
+          <span className="text-[#D4BE8A]">
             {showFullDossier ? "Close Dossier" : "Event Dossier"}
           </span>
           {showFullDossier ? (
-            <ChevronDown className="w-3.5 h-3.5 text-zinc-400" />
+            <ChevronDown className="w-3.5 h-3.5 text-[#C5C7BD]" />
           ) : (
-            <ChevronUp className="w-3.5 h-3.5 text-zinc-400" />
+            <ChevronUp className="w-3.5 h-3.5 text-[#C5C7BD]" />
           )}
         </button>
       </div>
@@ -309,14 +309,14 @@ export default function TimelineSection() {
         across Day 1, Day 2, and Day 3 without leaving the 3D monitor experience.
       */}
       {showFullDossier && (
-        <div className="absolute inset-x-4 sm:inset-x-auto sm:right-8 sm:w-[480px] bottom-20 z-40 max-h-[70vh] flex flex-col rounded-3xl border border-emerald-500/30 bg-black/95 backdrop-blur-2xl p-5 sm:p-6 shadow-[0_0_40px_rgba(0,255,156,0.25)] animate-in fade-in slide-in-from-bottom-4 duration-300 overflow-hidden">
-          <div className="flex items-center justify-between pb-3 mb-3 border-b border-emerald-950/60">
+        <div className="absolute inset-x-4 sm:inset-x-auto sm:right-8 sm:w-[480px] bottom-20 z-40 max-h-[70vh] flex flex-col rounded-3xl border border-[#806B45]/30 bg-[#080A09]/95 backdrop-blur-2xl p-5 sm:p-6 shadow-[0_10px_40px_rgba(0,0,0,0.8)] animate-in fade-in slide-in-from-bottom-4 duration-300 overflow-hidden">
+          <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#789B63]/15">
             <div>
-              <h3 className="text-sm font-mono font-black uppercase text-white tracking-wider flex items-center gap-2">
-                <Flame className="w-4 h-4 text-[#00ff9c]" />
+              <h3 className="text-sm font-mono font-black uppercase text-[#F0EEE6] tracking-wider flex items-center gap-2">
+                <Flame className="w-4 h-4 text-[#B99A60]" />
                 <span>CHRONOLOGICAL DOSSIER</span>
               </h3>
-              <p className="text-[10px] font-mono text-zinc-400">
+              <p className="text-[10px] font-mono text-[#858B80]">
                 11 Precision-Engineered Hackathon Milestones
               </p>
             </div>
@@ -324,14 +324,14 @@ export default function TimelineSection() {
             <button
               type="button"
               onClick={() => setShowFullDossier(false)}
-              className="text-xs font-mono text-zinc-400 hover:text-white px-2 py-1 rounded-md bg-white/5"
+              className="text-xs font-mono text-[#C5C7BD] hover:text-[#F0EEE6] px-2 py-1 rounded-md bg-white/5"
             >
               ✕
             </button>
           </div>
 
           {/* Day Selector Pills */}
-          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-zinc-900/80 mb-4">
+          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[#101510] border border-[#789B63]/15 mb-4">
             {(["day1", "day2", "day3"] as const).map((dayKey) => {
               const day = TIMELINE_DATA[dayKey];
               const isActive = activeDay === dayKey;
@@ -342,8 +342,8 @@ export default function TimelineSection() {
                   onClick={() => setActiveDay(dayKey)}
                   className={`py-1.5 rounded-lg font-mono text-[11px] font-bold uppercase transition-all ${
                     isActive
-                      ? "bg-[#00ff9c] text-black shadow-sm"
-                      : "text-zinc-400 hover:text-white"
+                      ? "bg-[#B99A60] text-[#080A09] shadow-sm"
+                      : "text-[#C5C7BD] hover:text-[#F0EEE6]"
                   }`}
                 >
                   {day.label}
@@ -357,18 +357,18 @@ export default function TimelineSection() {
             {currentSchedule.events.map((evt, idx) => (
               <div
                 key={idx}
-                className="p-3.5 rounded-2xl border border-emerald-500/20 bg-zinc-950/80 hover:border-emerald-500/40 transition-colors"
+                className="p-3.5 rounded-2xl border border-[#789B63]/20 bg-[#101510]/85 hover:border-[#789B63]/40 transition-colors"
               >
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-emerald-500/30 bg-emerald-950/40 text-[#00ff9c] font-mono text-[10px] font-bold mb-1.5">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#806B45]/30 bg-[#19231C]/60 text-[#D4BE8A] font-mono text-[10px] font-bold mb-1.5">
                   <Clock className="w-3 h-3" />
                   <span>{evt.time}</span>
                 </div>
 
-                <h4 className="text-xs sm:text-sm font-bold font-mono text-white mb-1">
+                <h4 className="text-xs sm:text-sm font-bold font-mono text-[#F0EEE6] mb-1">
                   {evt.title}
                 </h4>
 
-                <p className="text-[11px] text-zinc-400 font-light leading-relaxed">
+                <p className="text-[11px] text-[#C5C7BD] font-light leading-relaxed">
                   {evt.description}
                 </p>
               </div>

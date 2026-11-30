@@ -16,7 +16,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className="h-full antialiased bg-black"
+      className="h-full antialiased bg-[#080A09]"
     >
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -26,7 +26,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-full flex flex-col bg-black text-white selection:bg-[#00ff9c]/30 selection:text-white">
+      <body className="min-h-full flex flex-col bg-[#080A09] text-[#F0EEE6] selection:bg-[#789B63]/30 selection:text-[#F0EEE6]">
         {/* Full-page persistent background with dark void and floating green particles */}
         <ParticleBackground />
 

@@ -71,20 +71,20 @@ export default function SponsorsSection() {
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-emerald-900/60 bg-emerald-950/20 backdrop-blur-md mb-4 shadow-[0_0_15px_rgba(0,255,156,0.1)]">
-            <Handshake className="w-3.5 h-3.5 text-[#00ff9c]" />
-            <span className="text-xs font-mono uppercase tracking-[0.25em] text-[#00ff9c]">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#789B63]/30 bg-[#101510]/80 backdrop-blur-md mb-4 shadow-[0_0_15px_rgba(120,155,99,0.15)]">
+            <Handshake className="w-3.5 h-3.5 text-[#A8C58B]" />
+            <span className="text-xs font-mono uppercase tracking-[0.25em] text-[#A8C58B]">
               STRATEGIC ALLIANCES
             </span>
           </div>
 
-          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-white mb-4">
-            PREVIOUS & CURRENT <span className="bg-gradient-to-r from-[#00ff9c] to-emerald-400 bg-clip-text text-transparent">PARTNERS</span>
+          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-[#F0EEE6] mb-4">
+            PREVIOUS & CURRENT <span className="bg-gradient-to-r from-[#A8C58B] via-[#C3D5A4] to-[#789B63] bg-clip-text text-transparent">PARTNERS</span>
           </h2>
 
-          <div className="w-24 h-1 bg-gradient-to-r from-transparent via-[#00ff9c] to-transparent mx-auto rounded-full shadow-[0_0_10px_#00ff9c]" />
+          <div className="w-24 h-1 bg-gradient-to-r from-transparent via-[#789B63]/60 to-transparent mx-auto rounded-full shadow-[0_0_10px_rgba(120,155,99,0.3)]" />
 
-          <p className="mt-4 text-xs sm:text-sm font-mono text-zinc-400 uppercase tracking-widest max-w-lg mx-auto">
+          <p className="mt-4 text-xs sm:text-sm font-mono text-[#C5C7BD] uppercase tracking-widest max-w-lg mx-auto">
             Powering the HackSync Innovation Engine Across the Multiverse
           </p>
         </div>
@@ -97,53 +97,53 @@ export default function SponsorsSection() {
               href={sponsor.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="group relative rounded-3xl border border-emerald-500/20 bg-zinc-950/70 backdrop-blur-xl p-7 shadow-[0_0_20px_rgba(0,255,156,0.05)] hover:border-emerald-400/60 hover:shadow-[0_0_35px_rgba(0,255,156,0.15)] transition-all duration-300 flex flex-col justify-between"
+              className="group relative rounded-3xl border border-[#789B63]/20 bg-[#101510]/80 backdrop-blur-xl p-7 shadow-[0_8px_32px_rgba(0,0,0,0.4)] hover:border-[#A8C58B]/50 hover:bg-[#19231C]/80 hover:shadow-[0_12px_40px_rgba(120,155,99,0.12)] transition-all duration-300 flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full border border-emerald-900/60 bg-emerald-950/40 text-[#00ff9c] tracking-widest uppercase">
+                  <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full border border-[#789B63]/30 bg-[#19231C]/70 text-[#A8C58B] tracking-widest uppercase">
                     {sponsor.category}
                   </span>
-                  <ExternalLink className="w-4 h-4 text-zinc-500 group-hover:text-[#00ff9c] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                  <ExternalLink className="w-4 h-4 text-[#858B80] group-hover:text-[#A8C58B] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
                 </div>
 
-                <h3 className="text-2xl font-black font-mono tracking-tight text-white group-hover:text-emerald-300 transition-colors mb-1">
+                <h3 className="text-2xl font-black font-mono tracking-tight text-[#F0EEE6] group-hover:text-[#C3D5A4] transition-colors mb-1">
                   {sponsor.name}
                 </h3>
 
-                <p className="font-mono text-xs text-[#00ff9c]/80 uppercase tracking-wider font-semibold mb-3">
+                <p className="font-mono text-xs text-[#B99A60] uppercase tracking-wider font-semibold mb-3">
                   {sponsor.tier}
                 </p>
 
-                <p className="text-xs text-zinc-400 leading-relaxed font-light">
+                <p className="text-xs text-[#C5C7BD] leading-relaxed font-light">
                   {sponsor.description}
                 </p>
               </div>
 
-              <div className="pt-4 mt-6 border-t border-emerald-950/50 flex items-center justify-between text-xs font-mono text-zinc-400 group-hover:text-white transition-colors">
+              <div className="pt-4 mt-6 border-t border-[#263329]/70 flex items-center justify-between text-xs font-mono text-[#858B80] group-hover:text-[#F0EEE6] transition-colors">
                 <span>View Partner Network</span>
-                <span className="text-[#00ff9c] group-hover:translate-x-1 transition-transform">→</span>
+                <span className="text-[#A8C58B] group-hover:translate-x-1 transition-transform">→</span>
               </div>
             </a>
           ))}
         </div>
 
         {/* Sponsorship CTA Box */}
-        <div className="rounded-3xl border border-emerald-500/30 bg-gradient-to-r from-emerald-950/30 via-black to-emerald-950/30 p-8 sm:p-10 text-center shadow-[0_0_35px_rgba(0,255,156,0.1)] flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div className="rounded-3xl border border-[#789B63]/30 bg-gradient-to-r from-[#19231C]/80 via-[#101510]/95 to-[#19231C]/80 p-8 sm:p-10 text-center shadow-[0_12px_40px_rgba(0,0,0,0.6)] flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="text-center sm:text-left">
-            <h4 className="text-xl sm:text-2xl font-bold font-mono text-white mb-2">
+            <h4 className="text-xl sm:text-2xl font-bold font-mono text-[#F0EEE6] mb-2">
               Interested in Sponsoring HackSync 2.0?
             </h4>
-            <p className="text-zinc-400 text-xs sm:text-sm font-light max-w-xl">
+            <p className="text-[#C5C7BD] text-xs sm:text-sm font-light max-w-xl">
               Connect with 500+ pre-vetted engineers, launch API challenges, hire top tech talent, and elevate your brand presence.
             </p>
           </div>
 
           <a
             href="mailto:dsctsec@gmail.com"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-mono text-xs uppercase tracking-wider font-bold text-black bg-[#00ff9c] hover:bg-emerald-300 shadow-[0_0_20px_rgba(0,255,156,0.4)] transition-all hover:scale-105 active:scale-95 whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-mono text-xs uppercase tracking-wider font-bold text-[#080A09] bg-[#F0EEE6] hover:bg-[#A8C58B] hover:text-[#080A09] shadow-[0_0_25px_rgba(168,197,139,0.3)] transition-all hover:scale-105 active:scale-95 whitespace-nowrap"
           >
-            <Mail className="w-4 h-4 text-black" />
+            <Mail className="w-4 h-4 text-[#080A09]" />
             <span>Partner With Us</span>
           </a>
         </div>

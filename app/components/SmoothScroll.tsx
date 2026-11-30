@@ -1,13 +1,31 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import Lenis from "lenis";
+import { createContext, useContext, useEffect, useMemo, useRef } from "react";
+import Lenis, { type ScrollToOptions } from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-// Register ScrollTrigger globally
+// Register ScrollTrigger globally on the client
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
+}
+
+export interface LenisController {
+  stop: () => void;
+  start: () => void;
+  scrollTo: (target: number | string | Element, options?: ScrollToOptions) => boolean;
+}
+
+const NOOP_CONTROLLER: LenisController = {
+  stop: () => {},
+  start: () => {},
+  scrollTo: () => false,
+};
+
+const LenisContext = createContext<LenisController>(NOOP_CONTROLLER);
+
+export function useLenis(): LenisController {
+  return useContext(LenisContext);
 }
 
 export default function SmoothScroll({
@@ -17,15 +35,48 @@ export default function SmoothScroll({
 }) {
   const lenisRef = useRef<Lenis | null>(null);
 
+  const controller = useMemo<LenisController>(
+    () => ({
+      stop: () => {
+        lenisRef.current?.stop();
+      },
+      start: () => {
+        lenisRef.current?.start();
+      },
+      scrollTo: (target, options) => {
+        if (!lenisRef.current) return false;
+        lenisRef.current.scrollTo(target, options);
+        return true;
+      },
+    }),
+    []
+  );
+
   useEffect(() => {
-    // Check if user prefers reduced motion
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
+    const refreshAll = () => {
+      ScrollTrigger.refresh();
+    };
+
+    // Refresh ScrollTrigger after fonts and window assets finish loading
+    let fontCancelled = false;
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (!fontCancelled) {
+          refreshAll();
+        }
+      });
+    }
+    window.addEventListener("load", refreshAll);
+
     if (prefersReducedMotion) {
-      // Don't initialize Lenis if reduced motion is requested
-      return;
+      return () => {
+        fontCancelled = true;
+        window.removeEventListener("load", refreshAll);
+      };
     }
 
     const lenis = new Lenis({
@@ -49,15 +100,14 @@ export default function SmoothScroll({
     };
 
     gsap.ticker.add(updateTicker);
-    // Enable GSAP lag smoothing to absorb frame hitches during asset load without stuttering
-    gsap.ticker.lagSmoothing(500, 33);
+    gsap.ticker.lagSmoothing(0);
 
-    // Refresh ScrollTrigger when content finishes loading
-    const timer = setTimeout(() => {
-      ScrollTrigger.refresh();
-    }, 500);
+    // Initial deferred refresh after mount
+    const timer = setTimeout(refreshAll, 300);
 
     return () => {
+      fontCancelled = true;
+      window.removeEventListener("load", refreshAll);
       clearTimeout(timer);
       gsap.ticker.remove(updateTicker);
       lenis.destroy();
@@ -65,5 +115,7 @@ export default function SmoothScroll({
     };
   }, []);
 
-  return <>{children}</>;
+  return (
+    <LenisContext.Provider value={controller}>{children}</LenisContext.Provider>
+  );
 }

@@ -107,8 +107,8 @@ export default function HeroSection() {
         window.devicePixelRatio || 1,
         window.innerWidth < 700 ? 1 : 1.5
       );
-      const clientW = container.clientWidth;
-      const clientH = container.clientHeight;
+      const clientW = container.clientWidth || window.innerWidth;
+      const clientH = container.clientHeight || window.innerHeight;
 
       canvas.width = offscreenCanvas.width = Math.round(clientW * dpr);
       canvas.height = offscreenCanvas.height = Math.round(clientH * dpr);
@@ -292,7 +292,7 @@ export default function HeroSection() {
     <section
       id="home"
       ref={containerRef}
-      className="relative w-full min-h-[100svh] flex flex-col justify-between overflow-hidden bg-black select-none touch-pan-y"
+      className="relative w-full h-full min-h-[100svh] flex flex-col justify-between overflow-hidden bg-[#080A09] select-none touch-pan-y"
     >
       {/* ========================================================= */}
       {/* 1. CINEMATIC CANVAS LAYER (DOOM -> TONY STARK REVEAL)     */}
@@ -305,12 +305,12 @@ export default function HeroSection() {
       {/* ========================================================= */}
       {/* 2. DIRECTIONAL VIGNETTES (EDITORIAL CONTRAST OVERLAYS)    */}
       {/* ========================================================= */}
-      {/* Left editorial text shadow: ensures white headlines remain effortless to read */}
-      <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/40 via-40% to-transparent pointer-events-none z-[1]" />
+      {/* Left editorial text shadow: ensures warm ivory headlines remain effortless to read */}
+      <div className="absolute inset-0 bg-gradient-to-r from-[#080A09]/90 via-[#080A09]/45 via-40% to-transparent pointer-events-none z-[1]" />
       {/* Bottom transition blend: seamlessly connects with following About section */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/25 via-20% to-transparent pointer-events-none z-[1]" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#080A09] via-[#080A09]/30 via-20% to-transparent pointer-events-none z-[1]" />
       {/* Top subtle nav shadow */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-transparent to-transparent pointer-events-none h-32 z-[1]" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#080A09]/80 via-transparent to-transparent pointer-events-none h-32 z-[1]" />
 
       {/* ========================================================= */}
       {/* 3. EDITORIAL HERO CONTENT (LEFT-ALIGNED ~40% WIDTH)       */}
@@ -319,19 +319,19 @@ export default function HeroSection() {
         {/* Main Left-Aligned Text Column (Doom & Tony in center/right remain open) */}
         <div className="max-w-xl flex flex-col items-start text-left mt-auto mb-auto">
           {/* Eyebrow Label */}
-          <div className="hero-element flex items-center gap-3 text-xs sm:text-sm font-mono tracking-[0.3em] text-[#00ff9c] uppercase font-semibold mb-5 sm:mb-6">
-            <span className="w-6 h-[1.5px] bg-[#00ff9c]" />
+          <div className="hero-element flex items-center gap-3 text-xs sm:text-sm font-mono tracking-[0.3em] text-[#A8C58B] uppercase font-semibold mb-5 sm:mb-6">
+            <span className="w-6 h-[1.5px] bg-[#A8C58B]" />
             <span>HACKSYNC / 2.0</span>
           </div>
 
           {/* High-Impact Condensed Display Headline */}
-          <h1 className="hero-element font-display font-black text-6xl sm:text-7xl md:text-8xl lg:text-9xl tracking-tight uppercase leading-[0.88] text-white drop-shadow-[0_4px_30px_rgba(0,0,0,0.95)] mb-6">
+          <h1 className="hero-element font-display font-black text-6xl sm:text-7xl md:text-8xl lg:text-9xl tracking-tight uppercase leading-[0.88] text-[#F0EEE6] drop-shadow-[0_4px_30px_rgba(0,0,0,0.95)] mb-6">
             BUILD WHAT<br />
-            <span className="text-zinc-200">COMES NEXT.</span>
+            <span className="text-[#C5C7BD]">COMES NEXT.</span>
           </h1>
 
           {/* Editorial Narrative Subtitle */}
-          <p className="hero-element font-sans font-normal text-sm sm:text-base md:text-lg text-zinc-300 max-w-md sm:max-w-lg leading-relaxed mb-9 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
+          <p className="hero-element font-sans font-normal text-sm sm:text-base md:text-lg text-[#C5C7BD] max-w-md sm:max-w-lg leading-relaxed mb-9 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
             A 24-hour hackathon for builders working across AI, Web, Blockchain and Open Innovation.
           </p>
 
@@ -341,7 +341,7 @@ export default function HeroSection() {
               href="https://apply.devfolio.co"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 px-8 py-3.5 bg-white text-black font-mono font-bold text-xs sm:text-sm tracking-wider uppercase transition-all duration-300 hover:bg-[#00ff9c] hover:shadow-[0_0_35px_rgba(0,255,156,0.6)] group"
+              className="inline-flex items-center gap-2.5 px-8 py-3.5 bg-[#F0EEE6] text-[#080A09] font-mono font-bold text-xs sm:text-sm tracking-wider uppercase transition-all duration-300 hover:bg-[#A8C58B] hover:shadow-[0_0_30px_rgba(168,197,139,0.35)] group"
             >
               <span>REGISTER NOW</span>
               <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -349,7 +349,7 @@ export default function HeroSection() {
 
             <a
               href="#about"
-              className="inline-flex items-center gap-2 px-6 py-3.5 border border-white/20 bg-black/40 backdrop-blur-md text-zinc-200 hover:text-white hover:border-white/60 font-mono text-xs sm:text-sm tracking-wider uppercase transition-all duration-300 group"
+              className="inline-flex items-center gap-2 px-6 py-3.5 border border-white/15 bg-[#101510]/60 backdrop-blur-md text-[#C5C7BD] hover:text-[#F0EEE6] hover:border-[#789B63]/40 font-mono text-xs sm:text-sm tracking-wider uppercase transition-all duration-300 group"
             >
               <span>EXPLORE THE EVENT</span>
               <ArrowDown className="w-4 h-4 transition-transform group-hover:translate-y-0.5" />
@@ -360,16 +360,16 @@ export default function HeroSection() {
         {/* Bottom Metadata & Interaction Indicator Strip */}
         <div className="hero-element w-full flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-8 border-t border-white/10 pointer-events-auto mt-12">
           {/* Event Metadata */}
-          <div className="flex items-center gap-3 font-mono text-xs sm:text-sm text-zinc-300 tracking-wider uppercase">
-            <span className="text-[#00ff9c]">◆</span>
+          <div className="flex items-center gap-3 font-mono text-xs sm:text-sm text-[#C5C7BD] tracking-wider uppercase">
+            <span className="text-[#A8C58B]">◆</span>
             <span>14TH – 16TH JANUARY 2026 · TSEC, MUMBAI</span>
           </div>
 
           {/* Minimalist Interaction Status Hint */}
-          <div className="flex items-center gap-2.5 font-mono text-[11px] sm:text-xs text-zinc-400 tracking-[0.25em] uppercase">
+          <div className="flex items-center gap-2.5 font-mono text-[11px] sm:text-xs text-[#858B80] tracking-[0.25em] uppercase">
             <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#00ff9c] opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#00ff9c]" />
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#A8C58B] opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#A8C58B]" />
             </span>
             <span>HOVER TO REVEAL</span>
           </div>
