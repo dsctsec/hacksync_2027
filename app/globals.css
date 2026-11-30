@@ -165,3 +165,36 @@ html.lenis body {
 ::-webkit-scrollbar-thumb:hover {
   background: #789B63;
 }
+
+/* Sync Navbar active Home pill with Hero monochrome vs awake Doom green */
+[data-nav-home-active="true"] {
+  transition:
+    color 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body:has(#home[data-awake="false"]) [data-nav-home-active="true"] {
+  color: #f0eee6;
+  background-color: rgba(240, 238, 230, 0.08);
+  border-color: rgba(240, 238, 230, 0.28);
+  box-shadow: 0 0 12px rgba(240, 238, 230, 0.14);
+}
+
+body:has(#home[data-awake="true"]) [data-nav-home-active="true"] {
+  color: #5bff3a;
+  background-color: rgba(25, 35, 28, 0.88);
+  border-color: rgba(91, 255, 58, 0.45);
+  box-shadow: 0 0 16px rgba(91, 255, 58, 0.28);
+}
+
+body:has(#home[data-awake="false"]) [data-nav-home-active="true"] [data-nav-dot] {
+  background-color: #f0eee6;
+  box-shadow: 0 0 8px #f0eee6;
+}
+
+body:has(#home[data-awake="true"]) [data-nav-home-active="true"] [data-nav-dot] {
+  background-color: #5bff3a;
+  box-shadow: 0 0 8px #5bff3a;
+}

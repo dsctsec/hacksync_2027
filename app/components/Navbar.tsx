@@ -100,6 +100,9 @@ export default function Navbar() {
                 <a
                   key={link.name}
                   href={link.href}
+                  data-nav-home-active={
+                    isActive && link.href === "#home" ? "true" : undefined
+                  }
                   onClick={(e) => handleAnchorClick(e, link.href)}
                   className={`relative px-3.5 py-1.5 rounded-full text-xs font-mono uppercase tracking-widest transition-all duration-300 ${
                     isActive
@@ -167,6 +170,9 @@ export default function Navbar() {
               <a
                 key={link.name}
                 href={link.href}
+                data-nav-home-active={
+                  isActive && link.href === "#home" ? "true" : undefined
+                }
                 onClick={(e) => handleAnchorClick(e, link.href)}
                 className={`flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-mono uppercase tracking-wider transition-all ${
                   isActive
@@ -176,7 +182,10 @@ export default function Navbar() {
               >
                 <span>{link.name}</span>
                 {isActive && (
-                  <span className="w-2 h-2 rounded-full bg-[#A8C58B] shadow-[0_0_8px_#A8C58B]" />
+                  <span
+                    data-nav-dot=""
+                    className="w-2 h-2 rounded-full bg-[#A8C58B] shadow-[0_0_8px_#A8C58B] transition-colors duration-500"
+                  />
                 )}
               </a>
             );

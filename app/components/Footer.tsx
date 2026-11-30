@@ -232,8 +232,10 @@ export default function Footer() {
             <span>© 2026 HackSync 2.0. All rights reserved.</span>
           </div>
 
-          <div className="text-[#596157] text-[11px] tracking-widest uppercase">
-            Designed for HackSync 2.0
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2 text-[#596157] text-[11px] tracking-widest uppercase">
+            <span>Hero artwork: ZENLESSACE</span>
+            <span className="text-[#789B63]/40">•</span>
+            <span>Designed for HackSync 2.0</span>
           </div>
         </div>
       </div>
