@@ -139,7 +139,11 @@ export default function HeroSection() {
 
   const [isAwake, setIsAwake] = useState(false);
   const [hasInteracted, setHasInteracted] = useState(false);
-  const [isColorReady, setIsColorReady] = useState(false);
+  const prefersReducedMotionRef = useRef(prefersReducedMotion);
+
+  useEffect(() => {
+    prefersReducedMotionRef.current = prefersReducedMotion;
+  }, [prefersReducedMotion]);
 
   const ensureColorImage = useCallback((mobile: boolean) => {
     const targetSrc = mobile
@@ -154,12 +158,10 @@ export default function HeroSection() {
     img.onload = () => {
       if (loadedColorSrcRef.current === targetSrc) {
         colorImgRef.current = img;
-        setIsColorReady(true);
       }
     };
     if (img.complete && img.naturalWidth > 0) {
       colorImgRef.current = img;
-      setIsColorReady(true);
     }
   }, []);
 
@@ -237,8 +239,6 @@ export default function HeroSection() {
 
   // Main render loop (runs via gsap.ticker; sleeps at 0% CPU when canvas is empty)
   useEffect(() => {
-    if (prefersReducedMotion) return;
-
     const section = sectionRef.current;
     const displayCanvas = displayCanvasRef.current;
     if (!section || !displayCanvas) return;
@@ -379,7 +379,7 @@ export default function HeroSection() {
             b.radius,
             motionAngle,
             speedStretch,
-            time,
+            prefersReducedMotionRef.current ? 0 : time,
             b.maskScale,
             stampAlpha / Math.sqrt(steps)
           );
@@ -413,11 +413,21 @@ export default function HeroSection() {
 
     gsap.ticker.add(tick);
     window.addEventListener("resize", syncSizes);
+    const handleWindowBlur = () => {
+      isPointerInHeroRef.current = false;
+      isHoveringDoomRef.current = false;
+      brushRef.current.activeStamp = false;
+      if (!isToggledRef.current) {
+        setIsAwake(false);
+      }
+    };
+    window.addEventListener("blur", handleWindowBlur);
 
     return () => {
       aborted = true;
       gsap.ticker.remove(tick);
       window.removeEventListener("resize", syncSizes);
+      window.removeEventListener("blur", handleWindowBlur);
       if (
         idleHandle !== undefined &&
         typeof window.cancelIdleCallback === "function"
@@ -429,7 +439,7 @@ export default function HeroSection() {
       }
       demoTlRef.current?.kill();
     };
-  }, [ensureColorImage, prefersReducedMotion, stampFreeformArea]);
+  }, [ensureColorImage, stampFreeformArea]);
 
   // Auto-demo: after IntroVideo finishes, sweep an organic freeform ribbon across Doom once per session
   useEffect(() => {
@@ -665,6 +675,7 @@ export default function HeroSection() {
       data-awake={isAwake ? "true" : "false"}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
+      onPointerCancel={handlePointerLeave}
       onClick={handleTouchTap}
       className="relative w-full h-[100svh] min-h-[640px] overflow-hidden bg-[#080A09] select-none flex flex-col justify-between"
     >
@@ -694,37 +705,11 @@ export default function HeroSection() {
       {/* =================================================================== */}
       {/* LAYER 1: COLOUR DOCTOR DOOM ARTWORK (Freeform organic reveal)       */}
       {/* =================================================================== */}
-      {prefersReducedMotion ? (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1]"
-          style={{
-            opacity: isAwake && isColorReady ? 1 : 0,
-            transition: "opacity 300ms ease",
-          }}
-        >
-          <Image
-            src="/hero/optimized/hero-color-full.webp"
-            alt=""
-            fill
-            sizes="100vw"
-            className="hidden md:block object-cover object-center"
-          />
-          <Image
-            src="/hero/optimized/hero-color-full-mobile.webp"
-            alt=""
-            fill
-            sizes="100vw"
-            className="block md:hidden object-cover object-[50%_20%]"
-          />
-        </div>
-      ) : (
-        <canvas
-          ref={displayCanvasRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] w-full h-full"
-        />
-      )}
+      <canvas
+        ref={displayCanvasRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[1] w-full h-full"
+      />
 
       {/* =================================================================== */}
       {/* LAYER 2: FILM GRAIN OVERLAY (~5% opacity inline SVG noise)          */}

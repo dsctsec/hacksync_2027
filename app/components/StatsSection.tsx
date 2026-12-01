@@ -45,20 +45,6 @@ export default function StatsSection() {
   const cardsContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Check user preference for reduced motion
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (prefersReducedMotion) {
-      if (outerGreenRef.current) outerGreenRef.current.style.display = "none";
-      if (middleBlackRef.current) middleBlackRef.current.style.display = "none";
-      if (innerGreenRef.current) innerGreenRef.current.style.clipPath = "none";
-      if (headerRef.current) headerRef.current.style.opacity = "1";
-      if (cardsContainerRef.current) cardsContainerRef.current.style.opacity = "1";
-      return;
-    }
-
     const ctx = gsap.context(() => {
       if (
         !wrapperRef.current ||
@@ -228,7 +214,14 @@ export default function StatsSection() {
       };
     }, wrapperRef);
 
-    return () => ctx.revert();
+    const rafRefresh = requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+
+    return () => {
+      cancelAnimationFrame(rafRefresh);
+      ctx.revert();
+    };
   }, []);
 
   return (

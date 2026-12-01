@@ -145,11 +145,6 @@ export default function DomainsSection() {
 
   // Main ScrollTrigger Approach + Pinned 0-100 Master Choreography
   useEffect(() => {
-    if (prefersReducedMotion) {
-      sharedLightningScheduler.setSectionActive(false);
-      return;
-    }
-
     const section = sectionRef.current;
     if (!section) return;
 
@@ -647,7 +642,7 @@ export default function DomainsSection() {
       sharedLightningScheduler.setSectionActive(false);
       ctx.revert();
     };
-  }, [prefersReducedMotion, isMobile]);
+  }, [isMobile]);
 
   const handleOrbPointerMove = useCallback(
     (idx: number, e: React.PointerEvent<HTMLButtonElement>) => {
@@ -692,84 +687,6 @@ export default function DomainsSection() {
     }
   }, [lenis]);
 
-  // =========================================================================
-  // REDUCED MOTION FALLBACK: Static green composition with 2x2 clickable orbs
-  // =========================================================================
-  if (prefersReducedMotion) {
-    return (
-      <section
-        id="domains"
-        aria-label="Hackathon Domains"
-        className="relative z-10 w-full min-h-[100svh] overflow-hidden py-20 px-6 flex items-center justify-center select-none"
-        style={{
-          background: `radial-gradient(circle at 20% 20%, ${DOMAIN_BG_COLORS.topLeft} 0%, ${DOMAIN_BG_COLORS.center} 46%, ${DOMAIN_BG_COLORS.darkCorner} 100%)`,
-        }}
-      >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_42%,rgba(8,18,6,0.72)_100%)]"
-        />
-
-        <div className="relative z-[4] grid grid-cols-2 gap-10 sm:gap-16 max-w-3xl w-full place-items-center">
-          {DOMAINS.map((domain, idx) => {
-            const size = Math.round(orbDiameter * domain.sizeScale);
-            const dimmed = activeDomain && activeDomain.id !== domain.id;
-            return (
-              <div
-                key={domain.id}
-                className="flex flex-col items-center transition-opacity duration-300"
-                style={{ opacity: dimmed ? 0.3 : 1 }}
-              >
-                <div className="relative flex items-center justify-center">
-                  <OrbLightningCanvas
-                    config={domain.lightning}
-                    orbIndex={idx}
-                    intensitiesRef={orbIntensitiesRef}
-                    hoverAnglesRef={hoverAnglesRef}
-                    staticIntensity={0.85}
-                    diameterPx={size}
-                    isMobile={isMobile}
-                    reducedMotion={true}
-                  />
-                  <button
-                    ref={(el) => {
-                      orbBtnRefs.current[idx] = el;
-                    }}
-                    type="button"
-                    aria-label={`Open ${domain.title} track`}
-                    onClick={() => handleOpenDomain(domain, idx)}
-                    className="relative z-10 rounded-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#EFFFE6]"
-                    style={{ width: `${size}px`, height: `${size}px` }}
-                  >
-                    <Image
-                      src={domain.orbSrc}
-                      alt={`${domain.title} orb`}
-                      width={size}
-                      height={size}
-                      className="w-full h-full object-contain rounded-full drop-shadow-[0_0_24px_rgba(124,255,77,0.72)]"
-                    />
-                  </button>
-                </div>
-                <span
-                  className={`${russoOne.className} mt-4 text-base sm:text-xl text-[#EFFFE6] drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] text-center`}
-                >
-                  {domain.title}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-
-        <DomainCardModal
-          domain={activeDomain}
-          originPercent={modalOrigin}
-          displayFontClass={russoOne.className}
-          onClose={handleCloseDomain}
-        />
-      </section>
-    );
-  }
-
   const leftHand = HAND_SIDE_CONFIG.left;
   const rightHand = HAND_SIDE_CONFIG.right;
 
@@ -801,7 +718,7 @@ export default function DomainsSection() {
         <BackgroundLightningCanvas
           intensityRef={bgLightningIntensityRef}
           isMobile={isMobile}
-          reducedMotion={false}
+          reducedMotion={prefersReducedMotion}
         />
       </div>
 
@@ -871,7 +788,7 @@ export default function DomainsSection() {
                     hoverAnglesRef={hoverAnglesRef}
                     diameterPx={orbDiameter}
                     isMobile={isMobile}
-                    reducedMotion={false}
+                    reducedMotion={prefersReducedMotion}
                   />
 
                   <button

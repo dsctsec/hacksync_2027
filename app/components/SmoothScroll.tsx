@@ -71,11 +71,21 @@ export default function SmoothScroll({
       });
     }
     window.addEventListener("load", refreshAll);
+    const introTimerSet = new Set<ReturnType<typeof setTimeout>>();
+    const handleIntroComplete = () => {
+      refreshAll();
+      introTimerSet.add(setTimeout(refreshAll, 920));
+    };
+    window.addEventListener("hacksync-intro-complete", handleIntroComplete);
+    const settledTimer = setTimeout(refreshAll, 1000);
 
     if (prefersReducedMotion) {
       return () => {
         fontCancelled = true;
         window.removeEventListener("load", refreshAll);
+        window.removeEventListener("hacksync-intro-complete", handleIntroComplete);
+        introTimerSet.forEach(clearTimeout);
+        clearTimeout(settledTimer);
       };
     }
 
@@ -108,6 +118,9 @@ export default function SmoothScroll({
     return () => {
       fontCancelled = true;
       window.removeEventListener("load", refreshAll);
+      window.removeEventListener("hacksync-intro-complete", handleIntroComplete);
+      introTimerSet.forEach(clearTimeout);
+      clearTimeout(settledTimer);
       clearTimeout(timer);
       gsap.ticker.remove(updateTicker);
       lenis.destroy();

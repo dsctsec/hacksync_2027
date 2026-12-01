@@ -42,15 +42,6 @@ export default function GallerySection() {
   const imageRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
-    // Respect reduced motion preferences
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (prefersReducedMotion) {
-      return;
-    }
-
     const ctx = gsap.context(() => {
       const section = sectionRef.current;
       if (!section) return;
@@ -162,7 +153,14 @@ export default function GallerySection() {
       };
     }, sectionRef);
 
-    return () => ctx.revert();
+    const rafRefresh = requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+
+    return () => {
+      cancelAnimationFrame(rafRefresh);
+      ctx.revert();
+    };
   }, []);
 
   return (
