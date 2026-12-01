@@ -45,14 +45,18 @@ export default function VintageTVMonitor({
     animationFrameId: null,
     lastRenderedProgress: -1,
     lastUpdateTime: 0,
-    startTime: typeof performance !== "undefined" ? performance.now() : 0,
+    startTime: 0,
   });
 
   // Current progress ref to avoid stale closures in render loop
   const progressRef = useRef(progress);
-  progressRef.current = progress;
+  useEffect(() => {
+    progressRef.current = progress;
+  }, [progress]);
 
   useEffect(() => {
+    const state = stateRef.current;
+    state.startTime = typeof performance !== "undefined" ? performance.now() : 0;
     const container = containerRef.current;
     const canvas = canvasRef.current;
     if (!container || !canvas) return;
@@ -76,12 +80,29 @@ export default function VintageTVMonitor({
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
     camera.position.set(0, 0, 8.2);
 
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      alpha: true,
-      antialias: true,
-      powerPreference: "high-performance",
-    });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: true,
+        powerPreference: "default",
+      });
+    } catch {
+      screenTexture.dispose();
+      queueMicrotask(() => setLoadError("WebGL unavailable — 3D monitor disabled."));
+      return;
+    }
+
+    const handleContextLost = (e: Event) => {
+      e.preventDefault();
+      if (state.animationFrameId !== null) {
+        cancelAnimationFrame(state.animationFrameId);
+        state.animationFrameId = null;
+      }
+      setLoadError("WebGL context lost — 3D monitor paused.");
+    };
+    canvas.addEventListener("webglcontextlost", handleContextLost);
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -443,9 +464,9 @@ export default function VintageTVMonitor({
     return () => {
       clearTimeout(idlePrefetchTimer);
       viewObserver.disconnect();
+      canvas.removeEventListener("webglcontextlost", handleContextLost);
       window.removeEventListener("resize", handleResize);
 
-      const state = stateRef.current;
       if (state.animationFrameId) {
         cancelAnimationFrame(state.animationFrameId);
       }

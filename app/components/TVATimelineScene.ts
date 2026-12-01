@@ -20,18 +20,36 @@ function dispose(root: THREE.Object3D, replaced: THREE.Material[] = []) {
 }
 
 export async function createTimelineScene(canvas: HTMLCanvasElement, count: number, signal: AbortSignal) {
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    alpha: true,
+    antialias: true,
+    powerPreference: "default",
+  });
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 640 ? 1.25 : 1.5));
+
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
   const projection = new THREE.Vector3();
   const target = new THREE.Vector3();
   const cameraOffset = new THREE.Vector3();
-  const gltf = await new GLTFLoader().loadAsync("/3d_models/vintage_tv.glb");
+
+  let gltf;
+  try {
+    gltf = await new GLTFLoader().loadAsync("/3d_models/vintage_tv.glb");
+  } catch (err) {
+    renderer.dispose();
+    throw err;
+  }
   const model = gltf.scene;
   const screen = model.getObjectByName("Object_6");
   const glass = model.getObjectByName("Object_4");
 
   if (signal.aborted || !(screen instanceof THREE.Mesh) || !(glass instanceof THREE.Mesh)) {
     dispose(model);
+    renderer.dispose();
     throw new Error("CRT geometry unavailable");
   }
 
@@ -217,10 +235,11 @@ export async function createTimelineScene(canvas: HTMLCanvasElement, count: numb
   particles.frustumCulled = false;
   screen.add(particles);
 
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 640 ? 1.25 : 1.6));
+  if (signal.aborted) {
+    dispose(scene, originals);
+    renderer.dispose();
+    throw new Error("Timeline aborted");
+  }
 
 
   const center = screenBounds.getCenter(new THREE.Vector3());

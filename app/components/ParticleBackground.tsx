@@ -56,7 +56,7 @@ float snoise(vec3 v) {
 
 float fbm(vec3 p) {
   float f = 0.0, a = 0.5;
-  for (int i = 0; i < 3; i++) {
+  for (int i = 0; i < 2; i++) {
     f += a * snoise(p);
     p *= 2.03;
     a *= 0.5;
@@ -175,9 +175,8 @@ interface NebulaLayerConfig {
 }
 
 const NEBULA_LAYERS: NebulaLayerConfig[] = [
-  { z: -7, w: 46, h: 28, scale: 2.1, speed: 0.5, opacity: 0.2, additive: true, color: "#101510", color2: "#19231C", seed: 0 },
-  { z: -4, w: 38, h: 24, scale: 2.6, speed: 0.85, opacity: 0.16, additive: true, color: "#19231C", color2: "#263329", seed: 3.1 },
-  { z: -1.5, w: 30, h: 19, scale: 3.2, speed: 1.2, opacity: 0.12, additive: true, color: "#263329", color2: "#344A36", seed: 6.2 },
+  { z: -6, w: 44, h: 26, scale: 2.2, speed: 0.55, opacity: 0.22, additive: true, color: "#101510", color2: "#19231C", seed: 0 },
+  { z: -2.5, w: 34, h: 21, scale: 2.9, speed: 1.0, opacity: 0.14, additive: true, color: "#19231C", color2: "#344A36", seed: 4.5 },
 ];
 
 function createParticleSystem(options: {
@@ -259,10 +258,118 @@ function createParticleSystem(options: {
 
 export default function ParticleBackground() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const fallbackCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const fallbackCanvas = fallbackCanvasRef.current;
+    if (!canvas || !fallbackCanvas) return;
+
+    let fallbackCleanup: (() => void) | null = null;
+
+    const activate2DFallback = () => {
+      if (fallbackCleanup) return;
+      canvas.style.display = "none";
+      fallbackCanvas.style.display = "block";
+      const ctx = fallbackCanvas.getContext("2d");
+      if (!ctx) return;
+
+      let width = (fallbackCanvas.width = window.innerWidth);
+      let height = (fallbackCanvas.height = window.innerHeight);
+
+      const palette = ["#A8C58B", "#C3D5A4", "#789B63", "#D4BE8A"];
+      const particles = Array.from({ length: 95 }, (_, idx) => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: 0.9 + Math.random() * 2.1,
+        vx: (Math.random() - 0.5) * 0.28,
+        vy: idx % 5 === 0 ? -(0.35 + Math.random() * 0.45) : (Math.random() - 0.5) * 0.22,
+        phase: Math.random() * Math.PI * 2,
+        color: palette[idx % palette.length],
+        alpha: 0.25 + Math.random() * 0.5,
+      }));
+
+      const onResize2D = () => {
+        width = fallbackCanvas.width = window.innerWidth;
+        height = fallbackCanvas.height = window.innerHeight;
+      };
+      window.addEventListener("resize", onResize2D);
+
+      let isSleeping2D =
+        Boolean((window as unknown as { __hacksync_intro_active?: boolean }).__hacksync_intro_active) ||
+        document.hidden;
+
+      const onIntroComplete2D = () => {
+        isSleeping2D = document.hidden;
+      };
+      const onIntroStart2D = () => {
+        isSleeping2D = true;
+      };
+      const onVisibilityChange2D = () => {
+        isSleeping2D =
+          document.hidden ||
+          Boolean((window as unknown as { __hacksync_intro_active?: boolean }).__hacksync_intro_active);
+      };
+
+      window.addEventListener("hacksync-intro-complete", onIntroComplete2D);
+      window.addEventListener("hacksync-play-intro", onIntroStart2D);
+      document.addEventListener("visibilitychange", onVisibilityChange2D);
+
+      let anim2D = 0;
+      const render2D = (now: number) => {
+        anim2D = requestAnimationFrame(render2D);
+        if (isSleeping2D) return;
+
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(0, 0, width, height);
+
+        const t = now * 0.0015;
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < -8) p.x = width + 8;
+          if (p.x > width + 8) p.x = -8;
+          if (p.y < -8) p.y = height + 8;
+          if (p.y > height + 8) p.y = -8;
+
+          const twinkle = 0.6 + 0.4 * Math.sin(t + p.phase);
+          ctx.globalAlpha = p.alpha * twinkle;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      };
+
+      anim2D = requestAnimationFrame(render2D);
+
+      fallbackCleanup = () => {
+        cancelAnimationFrame(anim2D);
+        window.removeEventListener("resize", onResize2D);
+        window.removeEventListener("hacksync-intro-complete", onIntroComplete2D);
+        window.removeEventListener("hacksync-play-intro", onIntroStart2D);
+        document.removeEventListener("visibilitychange", onVisibilityChange2D);
+      };
+    };
+
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: false,
+        alpha: true,
+        powerPreference: "default",
+        depth: false,
+        premultipliedAlpha: true,
+        stencil: false,
+      });
+    } catch {
+      activate2DFallback();
+      return () => {
+        fallbackCleanup?.();
+      };
+    }
 
     // Scene & Camera
     const scene = new THREE.Scene();
@@ -274,19 +381,9 @@ export default function ParticleBackground() {
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 120);
     camera.position.set(0, 0, 6);
 
-    // WebGL Renderer directly binding to canvas
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: false,
-      alpha: true,
-      powerPreference: "high-performance",
-      depth: true,
-      premultipliedAlpha: true,
-      stencil: false,
-    });
     renderer.setClearColor(0x000000, 1);
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.0));
 
     // Nebula Atmospheric Background Layers
     const nebulaGroup = new THREE.Group();
@@ -323,11 +420,11 @@ export default function ParticleBackground() {
 
     // Dust Particles (Refined sage & pale sage cosmic dust)
     const dust = createParticleSystem({
-      count: 2800,
+      count: 1400,
       mode: "dust",
       colorA: "#A8C58B",
       colorB: "#C3D5A4",
-      size: 4.6,
+      size: 4.8,
       spread: [38, 22, 18],
       drift: 1,
       mouseStrength: 1.2,
@@ -336,11 +433,11 @@ export default function ParticleBackground() {
 
     // Ember Particles (Rising embers in muted emerald & champagne brass)
     const ember = createParticleSystem({
-      count: 500,
+      count: 280,
       mode: "ember",
       colorA: "#789B63",
       colorB: "#D4BE8A",
-      size: 6.0,
+      size: 6.2,
       spread: [26, 20, 9],
       rise: 1.5,
       drift: 0.6,
@@ -372,7 +469,7 @@ export default function ParticleBackground() {
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.0));
     };
     window.addEventListener("resize", onResize);
 
@@ -401,11 +498,21 @@ export default function ParticleBackground() {
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
     // Animation Loop with high-precision timestamp
-    let animId: number;
+    let animId = 0;
+    let contextLost = false;
     const startTime = performance.now();
     let lastTime = startTime;
 
+    const handleContextLost = (e: Event) => {
+      e.preventDefault();
+      contextLost = true;
+      cancelAnimationFrame(animId);
+      activate2DFallback();
+    };
+    canvas.addEventListener("webglcontextlost", handleContextLost);
+
     const render = (now: number) => {
+      if (contextLost) return;
       animId = requestAnimationFrame(render);
 
       // Completely bypass rendering when asleep (during intro video or backgrounded tab)
@@ -451,6 +558,7 @@ export default function ParticleBackground() {
     // Cleanup
     return () => {
       cancelAnimationFrame(animId);
+      canvas.removeEventListener("webglcontextlost", handleContextLost);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("hacksync-intro-complete", handleIntroComplete);
@@ -475,16 +583,26 @@ export default function ParticleBackground() {
       });
 
       renderer.dispose();
+      fallbackCleanup?.();
     };
   }, []);
 
   return (
     <>
-      {/* Three.js Canvas explicitly rendered in background */}
       <canvas
         ref={canvasRef}
+        aria-hidden="true"
         className="fixed inset-0 w-full h-full pointer-events-none z-0"
         style={{
+          background: "#000000",
+        }}
+      />
+      <canvas
+        ref={fallbackCanvasRef}
+        aria-hidden="true"
+        className="fixed inset-0 w-full h-full pointer-events-none z-0"
+        style={{
+          display: "none",
           background: "#000000",
         }}
       />
