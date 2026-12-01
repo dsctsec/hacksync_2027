@@ -1,6 +1,7 @@
 "use client";
+
 import { useState } from "react";
-import Image from "next/image";
+import { HelpCircle, ChevronDown, Sparkles } from "lucide-react";
 
 interface FAQItem {
   question: string;
@@ -9,9 +10,9 @@ interface FAQItem {
 
 const FAQS: FAQItem[] = [
   {
-    question: "When and where will HackSync 2027 take place?",
+    question: "WHEN AND WHERE WILL 'HACKSYNC 2026' TAKE PLACE?",
     answer:
-      "HackSync 2.0 takes place from January 22nd to 23rd, 2027. The intensive 24-hour hackathon will be hosted at Thadomal Shahani Engineering College (TSEC), Bandra West, Mumbai, with full support for hybrid team collaboration.",
+      "HackSync 2.0 takes place from January 14th to 16th, 2026. The intensive 24-hour hackathon will be hosted at Thadomal Shahani Engineering College (TSEC), Bandra West, Mumbai, with full support for hybrid team collaboration.",
   },
   {
     question: "CAN WE FORM INTER-COLLEGE TEAMS?",
@@ -42,11 +43,91 @@ const FAQS: FAQItem[] = [
 
 export default function FAQSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
-  return <section id="faq" className="hs-comic hs-faq" aria-labelledby="faq-title">
-    <header className="hs-faqHeading"><p className="hs-chapter">Before you enter</p><h2 id="faq-title">THE<br />DOSSIER.</h2><p>Frequently asked questions</p><Image src="/doom_mask.jpg" alt="" width={180} height={226} className="hs-dossierSeal" /></header>
-    <div className="hs-questions">{FAQS.map((faq, index) => <div key={faq.question} className="hs-question">
-      <h3><button type="button" id={`question-${index}`} aria-expanded={openIndex === index} aria-controls={`answer-${index}`} onClick={() => setOpenIndex(openIndex === index ? null : index)}><span className="hs-questionNumber">{String(index + 1).padStart(2, "0")}</span><span>{index === 0 ? faq.question : faq.question.charAt(0) + faq.question.slice(1).toLowerCase()}</span><span className="hs-questionToggle" aria-hidden="true">{openIndex === index ? "−" : "+"}</span></button></h3>
-      <div id={`answer-${index}`} role="region" aria-labelledby={`question-${index}`} hidden={openIndex !== index} className="hs-answer"><p>{faq.answer}</p></div>
-    </div>)}</div>
-  </section>;
+
+  const toggleAccordion = (index: number) => {
+    setOpenIndex(openIndex === index ? null : index);
+  };
+
+  return (
+    <section
+      id="faq"
+      className="relative w-full py-24 sm:py-32 px-4 sm:px-6 lg:px-8 bg-transparent overflow-hidden"
+    >
+      <div className="max-w-4xl mx-auto">
+        {/* Header */}
+        <div className="text-center mb-16">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-emerald-900/60 bg-emerald-950/20 backdrop-blur-md mb-4 shadow-[0_0_15px_rgba(0,255,156,0.1)]">
+            <HelpCircle className="w-3.5 h-3.5 text-[#00ff9c]" />
+            <span className="text-xs font-mono uppercase tracking-[0.25em] text-[#00ff9c]">
+              CLEARANCE INTEL
+            </span>
+          </div>
+
+          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-white mb-4">
+            FREQUENTLY ASKED <span className="bg-gradient-to-r from-[#00ff9c] to-emerald-400 bg-clip-text text-transparent">QUESTIONS</span>
+          </h2>
+
+          <div className="w-24 h-1 bg-gradient-to-r from-transparent via-[#00ff9c] to-transparent mx-auto rounded-full shadow-[0_0_10px_#00ff9c]" />
+
+          <p className="mt-4 text-xs sm:text-sm font-mono text-zinc-400 uppercase tracking-widest">
+            Everything you need to know before initiating the protocol
+          </p>
+        </div>
+
+        {/* Accordions List */}
+        <div className="flex flex-col gap-4">
+          {FAQS.map((faq, index) => {
+            const isOpen = openIndex === index;
+            return (
+              <div
+                key={index}
+                className={`rounded-2xl border transition-all duration-300 overflow-hidden ${
+                  isOpen
+                    ? "border-emerald-500/50 bg-zinc-950/85 shadow-[0_0_30px_rgba(0,255,156,0.12)]"
+                    : "border-emerald-900/30 bg-zinc-950/60 hover:border-emerald-500/30"
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => toggleAccordion(index)}
+                  className="w-full flex items-center justify-between p-5 sm:p-6 text-left cursor-pointer transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <Sparkles
+                      className={`w-4 h-4 transition-colors ${
+                        isOpen ? "text-[#00ff9c]" : "text-zinc-600"
+                      }`}
+                    />
+                    <span
+                      className={`text-sm sm:text-base font-mono font-bold tracking-wide uppercase transition-colors ${
+                        isOpen ? "text-white" : "text-zinc-300"
+                      }`}
+                    >
+                      {faq.question}
+                    </span>
+                  </div>
+
+                  <div
+                    className={`w-8 h-8 rounded-full border border-emerald-900/60 flex items-center justify-center transition-transform duration-300 ${
+                      isOpen
+                        ? "rotate-180 bg-[#00ff9c]/10 text-[#00ff9c] border-emerald-500/50"
+                        : "text-zinc-500"
+                    }`}
+                  >
+                    <ChevronDown className="w-4 h-4" />
+                  </div>
+                </button>
+
+                {isOpen && (
+                  <div className="px-5 sm:px-6 pb-6 pt-1 text-xs sm:text-sm text-zinc-400 font-light leading-relaxed border-t border-emerald-950/40">
+                    <p>{faq.answer}</p>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
 }
