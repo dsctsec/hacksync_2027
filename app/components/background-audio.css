@@ -1,0 +1,32 @@
+@keyframes bg-audio-beat {
+  0%,
+  100% {
+    transform: scaleY(0.24);
+  }
+  45% {
+    transform: scaleY(1);
+  }
+  70% {
+    transform: scaleY(0.45);
+  }
+}
+
+.bg-audio-bar {
+  transform-origin: bottom center;
+  transform: scaleY(0.24);
+  transition:
+    transform 200ms ease-out,
+    background-color 200ms ease-out;
+}
+
+.bg-audio-btn[data-playing="true"] .bg-audio-bar {
+  animation: bg-audio-beat var(--bar-dur, 0.65s) ease-in-out var(--bar-delay, 0s)
+    infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-audio-btn[data-playing="true"] .bg-audio-bar {
+    animation: none;
+    transform: scaleY(0.8);
+  }
+}

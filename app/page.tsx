@@ -8,12 +8,16 @@ import StatsSection from "./components/StatsSection";
 import GallerySection from "./components/GallerySection";
 import Footer from "./components/Footer";
 import IntroVideo from "./components/IntroVideo";
+import BackgroundAudio from "./components/BackgroundAudio";
 
 export default function Home() {
   return (
     <>
       {/* Cinematic Marvel Intro Video on First Entry */}
       <IntroVideo />
+
+      {/* Continuous Theme Audio after Intro + Bottom-Right Beat Toggle */}
+      <BackgroundAudio />
 
       <div className="relative flex-1 w-full flex flex-col justify-between min-h-screen bg-transparent select-none">
         {/* Floating Pill Navigation */}
