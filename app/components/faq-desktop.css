@@ -1,0 +1,320 @@
+/* Scoped tokens and desktop-mouse-only FAQ presentation */
+#faq {
+  --faq-hover: #00f293;
+  --faq-ink: #07130a;
+}
+
+.faq-mobile-view {
+  display: block;
+}
+
+.faq-desktop-view {
+  display: none;
+}
+
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  #faq {
+    background-color: transparent;
+    padding: 6rem 0 7rem;
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+
+  .faq-mobile-view {
+    display: none;
+  }
+
+  .faq-desktop-view {
+    display: block;
+  }
+
+  .faq-desktop-list {
+    border-bottom: 1px solid rgba(168, 197, 139, 0.38);
+  }
+
+  .faq-row-wrap {
+    position: relative;
+    width: 100%;
+    border-top: 1px solid rgba(168, 197, 139, 0.38);
+  }
+
+  .faq-row-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: clamp(88px, 11vh, 132px);
+    background: transparent;
+    border: 0;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+    outline: none;
+  }
+
+  /* Left-to-right fill on enter, wipes out toward right on leave */
+  .faq-row-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--faq-hover);
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .faq-row-wrap[data-active="true"] .faq-row-btn::before,
+  .faq-row-btn:hover::before,
+  .faq-row-btn:focus-visible::before {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+
+  .faq-row-btn:focus-visible {
+    box-shadow: inset 0 0 0 3px var(--faq-ink), inset 0 0 0 5px #f0eee6;
+  }
+
+  .faq-row-inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 80rem;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  /* Free-floating Doom Cipher rune glyph sitting left of each question (no box) */
+  .faq-rune {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(0, 242, 147, 0.8);
+    background: transparent;
+    border: 0;
+    transition:
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 220ms ease-out;
+    will-change: transform;
+  }
+
+  .faq-rune-svg {
+    width: 34px;
+    height: 34px;
+    filter: drop-shadow(0 0 6px rgba(0, 242, 147, 0.38));
+    transition: filter 260ms ease-out;
+  }
+
+  .faq-row-wrap[data-active="true"] .faq-rune,
+  .faq-row-btn:hover .faq-rune,
+  .faq-row-btn:focus-visible .faq-rune {
+    color: var(--faq-ink);
+    transform: scale(1.14);
+  }
+
+  .faq-row-wrap[data-active="true"] .faq-rune-svg,
+  .faq-row-btn:hover .faq-rune-svg,
+  .faq-row-btn:focus-visible .faq-rune-svg {
+    filter:
+      drop-shadow(0 0 4px rgba(255, 255, 255, 0.95))
+      drop-shadow(0 0 11px rgba(232, 255, 245, 0.95))
+      drop-shadow(0 0 20px rgba(255, 255, 255, 0.72));
+  }
+
+  @media (min-width: 1380px) {
+    .faq-row-inner {
+      display: block;
+    }
+
+    .faq-rune {
+      position: absolute;
+      left: -2.65rem;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .faq-row-wrap[data-active="true"] .faq-rune,
+    .faq-row-btn:hover .faq-rune,
+    .faq-row-btn:focus-visible .faq-rune {
+      transform: translateY(-50%) scale(1.14);
+    }
+  }
+
+  .faq-row-text {
+    display: block;
+    max-width: 44%;
+    font-size: clamp(1.18rem, 1.75vw, 1.65rem);
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    color: rgba(240, 238, 230, 0.68);
+    transform: translateX(0);
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  .faq-row-wrap[data-active="true"] .faq-row-text,
+  .faq-row-btn:hover .faq-row-text,
+  .faq-row-btn:focus-visible .faq-row-text {
+    color: var(--faq-ink);
+    transform: translateX(12px);
+  }
+
+  /* Answer stage positioning wrapper (character + comic cloud grouped on right gutter) */
+  .faq-card-pos {
+    position: absolute;
+    inset: 0;
+    max-width: 80rem;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    pointer-events: none;
+    z-index: 30;
+  }
+
+  .faq-card-anchor {
+    position: absolute;
+    top: 50%;
+    right: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    transform: translateY(calc(-50% + var(--card-shift-y, 0px)));
+    pointer-events: none;
+  }
+
+  @media (min-width: 1024px) {
+    .faq-row-inner,
+    .faq-card-pos {
+      padding: 0 2rem;
+    }
+
+    .faq-card-anchor {
+      right: 2rem;
+    }
+  }
+
+  /* Character pop-in wrapper (pops cleanly with spring overshoot alongside the cloud) */
+  .faq-char-slot {
+    flex-shrink: 0;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(22px) scale(0.68) rotate(-4deg);
+    transition:
+      opacity 120ms ease-out,
+      transform 120ms ease-out,
+      visibility 0s linear 120ms;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  .faq-row-wrap[data-card-open="true"] .faq-char-slot {
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+    transition:
+      opacity 220ms ease-out,
+      transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1) 40ms,
+      visibility 0s linear 0s;
+  }
+
+  @keyframes faq-char-bob {
+    0%,
+    100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-9px);
+    }
+  }
+
+  .faq-char-float {
+    will-change: transform;
+  }
+
+  .faq-row-wrap[data-card-open="true"] .faq-char-float {
+    animation: faq-char-bob 2.6s ease-in-out infinite;
+  }
+
+  .faq-char-img {
+    display: block;
+    height: clamp(135px, 18vh, 200px);
+    width: auto;
+    max-width: clamp(120px, 14vw, 185px);
+    object-fit: contain;
+    filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.65))
+      drop-shadow(3px 3px 0px var(--faq-ink));
+    user-select: none;
+    pointer-events: none;
+  }
+
+  /* Scalloped comic-cloud answer card with ink outline + hard drop shadow */
+  .faq-card {
+    position: relative;
+    width: clamp(300px, 29vw, 430px);
+    color: var(--faq-ink);
+    padding: 2.45rem 3.25rem 2.5rem 4.15rem;
+    font-size: clamp(0.95rem, 1vw, 1.05rem);
+    line-height: 1.48;
+    visibility: hidden;
+    opacity: 0;
+    filter: drop-shadow(5px 5px 0px var(--faq-ink));
+    transform: translateY(8px) scale(0.92) rotate(-1deg);
+    transition:
+      opacity 120ms ease-out,
+      transform 120ms ease-out,
+      visibility 0s linear 120ms;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  .faq-cloud-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .faq-card-body {
+    position: relative;
+    z-index: 1;
+  }
+
+  .faq-row-wrap[data-card-open="true"] {
+    z-index: 25;
+  }
+
+  .faq-row-wrap[data-card-open="true"] .faq-card {
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(-1deg);
+    transition:
+      opacity 220ms ease-out,
+      transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      visibility 0s linear 0s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .faq-row-btn::before,
+    .faq-row-text,
+    .faq-rune,
+    .faq-rune-svg,
+    .faq-char-slot,
+    .faq-card {
+      transition: none !important;
+    }
+
+    .faq-row-wrap[data-card-open="true"] .faq-char-float {
+      animation: none !important;
+    }
+  }
+}
