@@ -10,11 +10,10 @@ export default function AboutSection({
 }) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
+  const [isVisible, setIsVisible] = useState(hasExternalVideo);
 
   useEffect(() => {
     if (hasExternalVideo) {
-      setIsVisible(true);
       return;
     }
 
@@ -36,15 +35,32 @@ export default function AboutSection({
       }
     }
 
+    let domainsOpaque = false;
+
+    const handleOcclusion = (e: Event) => {
+      const detail = (e as CustomEvent<{ source?: string; opaque?: boolean }>).detail;
+      if (detail?.source !== "domains") return;
+      domainsOpaque = Boolean(detail.opaque);
+      const vid = videoRef.current;
+      if (!vid) return;
+      if (domainsOpaque) {
+        vid.pause();
+      } else if (isInView) {
+        vid.play().catch(() => {});
+      }
+    };
+
+    let isInView = false;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        isInView = entry.isIntersecting;
+        if (entry.isIntersecting && !domainsOpaque) {
           setIsVisible(true);
           if (videoRef.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
             videoRef.current.play().catch(() => {});
           }
         } else {
-          // Pause when completely offscreen to preserve GPU & battery
+          // Pause when completely offscreen or covered by #domains to preserve GPU & battery
           if (videoRef.current) {
             videoRef.current.pause();
           }
@@ -53,11 +69,15 @@ export default function AboutSection({
       { threshold: 0.05, rootMargin: "250px" }
     );
 
+    window.addEventListener("hacksync-bg-occlusion", handleOcclusion);
     if (sectionRef.current) {
       observer.observe(sectionRef.current);
     }
 
-    return () => observer.disconnect();
+    return () => {
+      window.removeEventListener("hacksync-bg-occlusion", handleOcclusion);
+      observer.disconnect();
+    };
   }, [hasExternalVideo]);
 
   return (
@@ -92,20 +112,19 @@ export default function AboutSection({
             3. Radial vignette keeping focus on central content
             4. Subtle sage atmospheric wash matching site aesthetic
           */}
-          <div className="absolute inset-0 bg-[#080A09]/75 backdrop-brightness-75" />
+          <div className="absolute inset-0 bg-[#080A09]/78" />
           <div className="absolute inset-0 bg-gradient-to-b from-[#080A09] via-transparent to-[#080A09]" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_25%,rgba(8,10,9,0.85)_80%,#080A09_100%)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(168,197,139,0.06)_0%,transparent_70%)] mix-blend-screen" />
         </div>
       )}
 
       {/* Background ambient reactor glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[radial-gradient(circle_at_center,rgba(120,155,99,0.08)_0%,transparent_70%)] pointer-events-none -z-10 blur-3xl" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[radial-gradient(circle_at_center,rgba(120,155,99,0.08)_0%,transparent_70%)] pointer-events-none -z-10" />
 
       <div className="relative z-10 max-w-6xl mx-auto">
         {/* Section Header */}
         <div id="about-header" className="text-center mb-16 will-change-transform">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#789B63]/30 bg-[#101510]/80 backdrop-blur-md mb-4 shadow-[0_0_15px_rgba(120,155,99,0.1)]">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#789B63]/30 bg-[#101510]/92 mb-4 shadow-[0_0_15px_rgba(120,155,99,0.1)]">
             <Shield className="w-3.5 h-3.5 text-[#A8C58B]" />
             <span className="text-xs font-mono uppercase tracking-[0.25em] text-[#A8C58B]">
               OPERATION BRIEFING
@@ -122,7 +141,7 @@ export default function AboutSection({
         {/* Central Directive Card */}
         <div
           id="about-directive"
-          className={`relative rounded-3xl border border-[#789B63]/25 bg-[#101510]/85 backdrop-blur-xl p-8 sm:p-12 shadow-[0_4px_35px_rgba(0,0,0,0.5)] mb-12 overflow-hidden transition-all duration-700 transform will-change-transform ${
+          className={`relative rounded-3xl border border-[#789B63]/25 bg-[#101510]/92 p-8 sm:p-12 shadow-[0_4px_35px_rgba(0,0,0,0.5)] mb-12 overflow-hidden transition-all duration-700 transform will-change-transform ${
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
           }`}
         >

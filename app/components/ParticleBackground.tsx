@@ -473,11 +473,12 @@ export default function ParticleBackground() {
     };
     window.addEventListener("resize", onResize);
 
-    // Sleep flag: Pause RAF loop while intro video is running or tab is hidden
+    // Sleep flag: Pause RAF loop during intro, hidden tab, or full-screen opaque sections
     let isSleeping =
       (typeof window !== "undefined" &&
         Boolean((window as unknown as { __hacksync_intro_active?: boolean }).__hacksync_intro_active)) ||
       (typeof document !== "undefined" && document.hidden);
+    const opaqueSources = new Set<string>();
 
     const handleIntroComplete = () => {
       isSleeping = typeof document !== "undefined" && document.hidden;
@@ -493,15 +494,41 @@ export default function ParticleBackground() {
         Boolean((window as unknown as { __hacksync_intro_active?: boolean }).__hacksync_intro_active);
     };
 
+    const handleOcclusion = (e: Event) => {
+      const detail = (e as CustomEvent<{ source?: string; opaque?: boolean }>).detail;
+      if (!detail?.source) return;
+      if (detail.opaque) opaqueSources.add(detail.source);
+      else opaqueSources.delete(detail.source);
+    };
+
+    // Pause particle rendering when full-screen opaque sections (#home, #gallery) fill the viewport
+    const opaqueObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const id = entry.target.id;
+          if (!id) continue;
+          if (entry.intersectionRatio >= 0.94) opaqueSources.add(id);
+          else opaqueSources.delete(id);
+        }
+      },
+      { threshold: [0, 0.94] }
+    );
+    const heroEl = document.getElementById("home");
+    const galleryEl = document.getElementById("gallery");
+    if (heroEl) opaqueObserver.observe(heroEl);
+    if (galleryEl) opaqueObserver.observe(galleryEl);
+
     window.addEventListener("hacksync-intro-complete", handleIntroComplete);
     window.addEventListener("hacksync-play-intro", handleIntroStart);
+    window.addEventListener("hacksync-bg-occlusion", handleOcclusion);
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
-    // Animation Loop with high-precision timestamp
+    // Animation Loop with 30fps cap for low GPU overhead
     let animId = 0;
     let contextLost = false;
     const startTime = performance.now();
     let lastTime = startTime;
+    let lastRenderAt = 0;
 
     const handleContextLost = (e: Event) => {
       e.preventDefault();
@@ -515,8 +542,10 @@ export default function ParticleBackground() {
       if (contextLost) return;
       animId = requestAnimationFrame(render);
 
-      // Completely bypass rendering when asleep (during intro video or backgrounded tab)
-      if (isSleeping) return;
+      // Completely bypass rendering when asleep or covered by a full-viewport opaque section
+      if (isSleeping || opaqueSources.size > 0) return;
+      if (now - lastRenderAt < 32) return;
+      lastRenderAt = now;
 
       const delta = Math.min((now - lastTime) * 0.001, 0.05);
       lastTime = now;
@@ -558,11 +587,13 @@ export default function ParticleBackground() {
     // Cleanup
     return () => {
       cancelAnimationFrame(animId);
+      opaqueObserver.disconnect();
       canvas.removeEventListener("webglcontextlost", handleContextLost);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("hacksync-intro-complete", handleIntroComplete);
       window.removeEventListener("hacksync-play-intro", handleIntroStart);
+      window.removeEventListener("hacksync-bg-occlusion", handleOcclusion);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
 
       dust.geometry.dispose();

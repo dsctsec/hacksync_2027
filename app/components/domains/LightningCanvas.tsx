@@ -311,7 +311,7 @@ export function OrbLightningCanvas({
     if (!ctx) return;
 
     const canvasSize = Math.round(diameterPx * 1.7);
-    const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     canvas.width = Math.round(canvasSize * dpr);
     canvas.height = Math.round(canvasSize * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -420,7 +420,7 @@ export function BackgroundLightningCanvas({
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.25);
 
     interface JaggedBolt {
       points: Point[];
@@ -469,7 +469,7 @@ export function BackgroundLightningCanvas({
     const resize = () => {
       width = canvas.parentElement?.clientWidth || window.innerWidth;
       height = canvas.parentElement?.clientHeight || window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

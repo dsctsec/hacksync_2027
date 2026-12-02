@@ -71,7 +71,7 @@ export default function SponsorsSection() {
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#789B63]/30 bg-[#101510]/80 backdrop-blur-md mb-4 shadow-[0_0_15px_rgba(120,155,99,0.15)]">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#789B63]/30 bg-[#101510]/92 mb-4 shadow-[0_0_15px_rgba(120,155,99,0.15)]">
             <Handshake className="w-3.5 h-3.5 text-[#A8C58B]" />
             <span className="text-xs font-mono uppercase tracking-[0.25em] text-[#A8C58B]">
               STRATEGIC ALLIANCES
@@ -97,7 +97,7 @@ export default function SponsorsSection() {
               href={sponsor.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="group relative rounded-3xl border border-[#789B63]/20 bg-[#101510]/80 backdrop-blur-xl p-7 shadow-[0_8px_32px_rgba(0,0,0,0.4)] hover:border-[#A8C58B]/50 hover:bg-[#19231C]/80 hover:shadow-[0_12px_40px_rgba(120,155,99,0.12)] transition-all duration-300 flex flex-col justify-between"
+              className="group relative rounded-3xl border border-[#789B63]/20 bg-[#101510]/92 p-7 shadow-[0_8px_32px_rgba(0,0,0,0.4)] hover:border-[#A8C58B]/50 hover:bg-[#19231C]/92 hover:shadow-[0_12px_40px_rgba(120,155,99,0.12)] transition-all duration-300 flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between mb-4">

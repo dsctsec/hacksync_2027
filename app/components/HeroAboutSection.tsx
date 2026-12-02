@@ -14,34 +14,74 @@ export default function HeroAboutSection() {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const heroStageRef = useRef<HTMLDivElement>(null);
   const heroFrameRef = useRef<HTMLDivElement>(null);
+  const heroRimRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const videoWrapperRef = useRef<HTMLDivElement>(null);
 
-  // Background video autoplay and performance management
+  // Background video autoplay + offscreen/occlusion pause management so video stops decoding past #about
   useEffect(() => {
     const video = videoRef.current;
-    if (video) {
-      video.muted = true;
-      video.defaultMuted = true;
-      video.playsInline = true;
+    const wrapper = wrapperRef.current;
+    if (!video || !wrapper) return;
 
-      const playPromise = video.play();
-      if (playPromise !== undefined) {
-        playPromise.catch((err) => {
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+
+    let isInView = true;
+    let domainsOpaque = false;
+
+    const tryPlay = () => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const p = video.play();
+      if (p !== undefined) {
+        p.catch((err) => {
           console.warn("Doom background video autoplay deferred:", err);
         });
       }
-    }
+    };
+
+    tryPlay();
+
+    const syncPlayback = () => {
+      if (isInView && !domainsOpaque) {
+        tryPlay();
+      } else if (!video.paused) {
+        video.pause();
+      }
+    };
+
+    const handleOcclusion = (e: Event) => {
+      const detail = (e as CustomEvent<{ source?: string; opaque?: boolean }>).detail;
+      if (detail?.source !== "domains") return;
+      domainsOpaque = Boolean(detail.opaque);
+      syncPlayback();
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isInView = entry.isIntersecting;
+        syncPlayback();
+      },
+      { threshold: 0.01, rootMargin: "300px" }
+    );
+
+    window.addEventListener("hacksync-bg-occlusion", handleOcclusion);
+    observer.observe(wrapper);
+
+    return () => {
+      window.removeEventListener("hacksync-bg-occlusion", handleOcclusion);
+      observer.disconnect();
+    };
   }, []);
 
-  // Coordinated GSAP ScrollTrigger 3D Shrink & Parallax Timeline
+  // Coordinated GSAP ScrollTrigger 3D Shrink & Parallax Timeline (pure GPU transform & opacity)
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
     if (prefersReducedMotion) {
-      // Respect user preference: leave Hero and About in natural flow without pinning
       return;
     }
 
@@ -55,30 +95,26 @@ export default function HeroAboutSection() {
       const isMobile = window.innerWidth < 768;
       const isTablet = window.innerWidth >= 768 && window.innerWidth < 1024;
 
-      // Generous, silky-smooth scroll runway for the transition
       const runway = Math.round(
         window.innerHeight * (isMobile ? 1.3 : isTablet ? 1.6 : 1.9)
       );
 
-      // Target geometry based on responsive device viewport
       const targetScale = isMobile ? 0.54 : isTablet ? 0.44 : 0.36;
       const targetZ = isMobile ? -300 : isTablet ? -440 : -580;
       const targetY = isMobile ? -20 : -35;
-      const targetRadius = isMobile ? 18 : 26;
 
-      // 1. Initial State Setup
+      // 1. Initial State Setup (GPU transform & opacity only — zero animated boxShadow/borderRadius)
       gsap.set(heroFrame, {
         scale: 1.0,
         z: 0,
         y: 0,
         opacity: 1.0,
-        borderRadius: 0,
-        borderWidth: 0,
-        borderColor: "rgba(120, 155, 99, 0)",
-        boxShadow: "0 0 0 rgba(0,0,0,0)",
         transformOrigin: "center center",
         transformStyle: "preserve-3d",
       });
+      if (heroRimRef.current) {
+        gsap.set(heroRimRef.current, { opacity: 0 });
+      }
 
       if (video) {
         gsap.set(video, {
@@ -100,54 +136,43 @@ export default function HeroAboutSection() {
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
-            // Disable pointer interactions on Hero once user begins shrinking
-            if (heroFrame) {
-              if (self.progress > 0.02) {
-                heroFrame.style.pointerEvents = "none";
-              } else {
-                heroFrame.style.pointerEvents = "auto";
-              }
-            }
+            heroFrame.style.pointerEvents = self.progress > 0.02 ? "none" : "auto";
           },
         },
       });
 
-      // =========================================================================
-      // CHOREOGRAPHED HERO -> ABOUT RECTANGLE SHRINK & 3D PARALLAX SEQUENCE
-      // Normalized timeline: 0.00 -> 1.00
-      // =========================================================================
-
-      // PHASE A: Hold at full-screen (0.00 -> 0.06)
-      // Provides initial stability so slight scroll touches don't immediately shrink Hero
-
-      // PHASE B: Inward Edge Contraction & Rectangular Frame Formation (0.06 -> 0.46)
-      // Edges move inward, corners round, sleek Muted Emerald rim & depth shadow appear
+      // PHASE B: Inward Edge Contraction & GPU Transform Retreat (0.06 -> 0.46)
       tl.to(
         heroFrame,
         {
-          borderRadius: targetRadius,
-          borderWidth: 1,
-          borderColor: "rgba(120, 155, 99, 0.42)",
-          boxShadow:
-            "0 35px 90px rgba(0, 0, 0, 0.95), 0 0 50px rgba(0, 0, 0, 0.75)",
-          scale: (1 + targetScale) / 1.85, // intermediate scale ~0.65
+          scale: (1 + targetScale) / 1.85,
           z: targetZ * 0.45,
           y: targetY * 0.45,
-          duration: 0.40,
+          duration: 0.4,
           ease: "power1.inOut",
         },
         0.06
       );
+      if (heroRimRef.current) {
+        tl.to(
+          heroRimRef.current,
+          {
+            opacity: 1,
+            duration: 0.35,
+            ease: "power1.inOut",
+          },
+          0.06
+        );
+      }
 
       // PHASE C: Deep 3D Perspective Retreat (0.42 -> 0.72)
-      // Frame shrinks and recedes deep into the Z-axis camera space
       tl.to(
         heroFrame,
         {
           scale: targetScale,
           z: targetZ,
           y: targetY,
-          duration: 0.30,
+          duration: 0.3,
           ease: "power2.inOut",
         },
         0.42
@@ -165,7 +190,6 @@ export default function HeroAboutSection() {
       );
 
       // PHASE E: Background Video Camera Push-In & Settlement (0.08 -> 0.85)
-      // The video starts slightly enlarged (1.14) and settles to 1.00 as the Hero recedes
       if (video) {
         tl.to(
           video,
@@ -180,13 +204,9 @@ export default function HeroAboutSection() {
       }
 
       // PHASE F: Pinned Hold & Seamless Handoff (0.74 -> 1.00)
-      // Provides generous room for the user to absorb the full-screen About video before unpinning
       tl.to({}, { duration: 0.26 }, 0.74);
 
-      // =========================================================================
-      // CO-ORDINATED ABOUT SECTION LAYERED PARALLAX ENTRANCE
-      // Scrubbed as AboutSection scrolls into the viewport after the transition
-      // =========================================================================
+      // Scrubbed AboutSection entrance parallax as About scrolls naturally into view
       const aboutHeader = document.getElementById("about-header");
       const aboutDirective = document.getElementById("about-directive");
       const aboutBountyCards = document.querySelectorAll(".about-bounty-card");
@@ -274,10 +294,7 @@ export default function HeroAboutSection() {
       ref={wrapperRef}
       className="relative w-full bg-transparent overflow-visible"
     >
-      {/* ======================================================================= */}
       {/* 1. SINGLE CONTINUOUS FULL-BLEED STICKY BACKGROUND VIDEO (DOOM_EDIT.MP4) */}
-      {/* Spans the entire Hero-to-About journey without recreation or restart   */}
-      {/* ======================================================================= */}
       <div
         ref={videoWrapperRef}
         aria-hidden="true"
@@ -296,51 +313,42 @@ export default function HeroAboutSection() {
             <source src="/doom_edit.mp4" type="video/mp4" />
           </video>
 
-          {/* High-Contrast Latverian Overlay Matrix */}
-          <div className="absolute inset-0 bg-[#080A09]/75 backdrop-brightness-75" />
+          {/* High-Contrast Latverian Overlay Matrix (zero backdrop-blur over live video) */}
+          <div className="absolute inset-0 bg-[#080A09]/78" />
           <div className="absolute inset-0 bg-gradient-to-b from-[#080A09] via-transparent to-[#080A09]" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_25%,rgba(8,10,9,0.85)_80%,#080A09_100%)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(168,197,139,0.06)_0%,transparent_70%)] mix-blend-screen" />
         </div>
       </div>
 
-      {/* ======================================================================= */}
-      {/* 2. PINNED HERO 3D PERSPECTIVE TRANSITION STAGE                         */}
-      {/* Pinned for runway distance while the full Hero scene contracts in 3D   */}
-      {/* ======================================================================= */}
+      {/* 2. PINNED HERO 3D PERSPECTIVE TRANSITION STAGE */}
       <div
         ref={heroStageRef}
         className="relative z-20 w-full h-[100svh] min-h-[100svh] flex items-center justify-center overflow-hidden bg-transparent select-none"
       >
-        {/* 3D Perspective Viewport */}
         <div className="relative w-full h-full flex items-center justify-center [perspective:1200px] overflow-hidden">
-          {/* 
-            Contraction Frame:
-            Houses the entire Hero composition (Doom canvas, Tony Stark reveal,
-            vignettes, typography, CTAs, status badges).
-            All elements shrink proportionally as one unified cinematic screen.
-          */}
           <div
             ref={heroFrameRef}
-            className="relative w-full h-full overflow-hidden select-none will-change-transform pointer-events-auto"
+            className="relative w-full h-full overflow-hidden rounded-[22px] select-none will-change-transform pointer-events-auto"
             style={{
               transformOrigin: "center center",
               transformStyle: "preserve-3d",
             }}
           >
             <HeroSection />
+            {/* GPU-composited emerald border rim revealed via opacity only */}
+            <div
+              ref={heroRimRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-30 rounded-[22px] border border-[#789B63]/45 opacity-0 shadow-[inset_0_0_40px_rgba(0,0,0,0.85)]"
+            />
           </div>
         </div>
       </div>
 
-      {/* ======================================================================= */}
-      {/* 3. ABOUT SECTION                                                       */}
-      {/* Flows naturally below the Hero pin spacer, over the sticky video layer */}
-      {/* ======================================================================= */}
+      {/* 3. ABOUT SECTION (flows naturally below Hero, zero fog/pin bridge transition) */}
       <div className="relative z-10 w-full bg-transparent">
         <AboutSection hasExternalVideo={true} />
       </div>
     </div>
   );
 }
-

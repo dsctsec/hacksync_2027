@@ -64,6 +64,17 @@ export default function StatsSection() {
       };
 
       let finalRadius = getFinalRadius();
+      let lastStatsOpaque = false;
+
+      const setStatsOcclusion = (opaque: boolean) => {
+        if (opaque === lastStatsOpaque) return;
+        lastStatsOpaque = opaque;
+        window.dispatchEvent(
+          new CustomEvent("hacksync-bg-occlusion", {
+            detail: { source: "stats", opaque },
+          })
+        );
+      };
 
       // State object tracking radii of all 3 concentric circles
       const circleState = {
@@ -72,24 +83,41 @@ export default function StatsSection() {
         r3: 0, // Inner green circle radius
       };
 
-      // Synchronize clipPath on all 3 DOM layers (0 React re-renders, 60/120fps)
-      const updateClips = () => {
+      const syncRingSizes = () => {
+        const d1 = `${Math.round(finalRadius * 2.7)}px`;
+        const d2 = `${Math.round(finalRadius * 2.4)}px`;
         if (outerGreenRef.current) {
-          outerGreenRef.current.style.clipPath = `circle(${circleState.r1}px at 50% 50%)`;
+          outerGreenRef.current.style.width = d1;
+          outerGreenRef.current.style.height = d1;
         }
         if (middleBlackRef.current) {
-          middleBlackRef.current.style.clipPath = `circle(${circleState.r2}px at 50% 50%)`;
+          middleBlackRef.current.style.width = d2;
+          middleBlackRef.current.style.height = d2;
+        }
+      };
+
+      // Use GPU transform: scale() on outer & middle solid circles; clipPath only on innerGreenRef
+      const updateClips = () => {
+        const maxR1 = finalRadius * 1.35 || 1;
+        const maxR2 = finalRadius * 1.2 || 1;
+        if (outerGreenRef.current) {
+          outerGreenRef.current.style.transform = `translate3d(-50%, -50%, 0) scale(${circleState.r1 / maxR1})`;
+        }
+        if (middleBlackRef.current) {
+          middleBlackRef.current.style.transform = `translate3d(-50%, -50%, 0) scale(${circleState.r2 / maxR2})`;
         }
         if (innerGreenRef.current) {
           innerGreenRef.current.style.clipPath = `circle(${circleState.r3}px at 50% 50%)`;
         }
+        setStatsOcclusion(circleState.r3 >= finalRadius * 0.96);
       };
 
-      // Set initial clip-paths: 0px at center
+      syncRingSizes();
       updateClips();
 
       const handleResize = () => {
         finalRadius = getFinalRadius();
+        syncRingSizes();
         updateClips();
         ScrollTrigger.refresh();
       };
@@ -107,6 +135,9 @@ export default function StatsSection() {
           scrub: 1.2,
           anticipatePin: 1,
           invalidateOnRefresh: true,
+          onToggle: (self) => {
+            if (!self.isActive) setStatsOcclusion(false);
+          },
         },
         onUpdate: updateClips,
       });
@@ -220,6 +251,11 @@ export default function StatsSection() {
 
     return () => {
       cancelAnimationFrame(rafRefresh);
+      window.dispatchEvent(
+        new CustomEvent("hacksync-bg-occlusion", {
+          detail: { source: "stats", opaque: false },
+        })
+      );
       ctx.revert();
     };
   }, []);
@@ -244,27 +280,27 @@ export default function StatsSection() {
           All 3 layers share the exact center (50% 50%) via vector clip-path.
         */}
 
-        {/* Layer 1: Outer Expanding Green Circle */}
+        {/* Layer 1: Outer Expanding Green Circle (GPU scale) */}
         <div
           ref={outerGreenRef}
           aria-hidden="true"
-          className="absolute inset-0 w-full h-full bg-gradient-to-b from-[#00d680] via-[#00ff9c] to-[#00bf72] pointer-events-none"
+          className="absolute top-1/2 left-1/2 rounded-full bg-gradient-to-b from-[#00d680] via-[#00ff9c] to-[#00bf72] pointer-events-none"
           style={{
             zIndex: 10,
-            clipPath: "circle(0px at 50% 50%)",
-            willChange: "clip-path",
+            transform: "translate3d(-50%, -50%, 0) scale(0)",
+            willChange: "transform",
           }}
         />
 
-        {/* Layer 2: Middle Expanding Black Circle */}
+        {/* Layer 2: Middle Expanding Black Circle (GPU scale) */}
         <div
           ref={middleBlackRef}
           aria-hidden="true"
-          className="absolute inset-0 w-full h-full bg-black pointer-events-none"
+          className="absolute top-1/2 left-1/2 rounded-full bg-black pointer-events-none"
           style={{
             zIndex: 20,
-            clipPath: "circle(0px at 50% 50%)",
-            willChange: "clip-path",
+            transform: "translate3d(-50%, -50%, 0) scale(0)",
+            willChange: "transform",
           }}
         />
 
@@ -286,7 +322,7 @@ export default function StatsSection() {
           <div className="max-w-6xl w-full mx-auto relative z-10 flex flex-col justify-center my-auto">
             {/* Header */}
             <div ref={headerRef} className="text-center mb-5 sm:mb-8 opacity-0">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-black/30 bg-black/15 backdrop-blur-md mb-2 sm:mb-3 shadow-sm">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-black/30 bg-black/20 mb-2 sm:mb-3 shadow-sm">
                 <BarChart3 className="w-4 h-4 text-black" />
                 <span className="text-xs font-mono uppercase tracking-[0.25em] text-black font-extrabold">
                   TELEMETRY LOGS
@@ -317,7 +353,7 @@ export default function StatsSection() {
                 return (
                   <div
                     key={stat.label}
-                    className="portal-stat-card group relative rounded-2xl sm:rounded-3xl border border-black/25 bg-[#101510]/95 backdrop-blur-xl p-4 sm:p-6 text-center shadow-[0_15px_35px_rgba(0,0,0,0.4)] hover:bg-[#080A09] hover:border-[#19231C] hover:shadow-[0_20px_45px_rgba(0,0,0,0.55)] transition-all duration-300 transform flex flex-col justify-between opacity-0"
+                    className="portal-stat-card group relative rounded-2xl sm:rounded-3xl border border-black/25 bg-[#101510]/96 p-4 sm:p-6 text-center shadow-[0_15px_35px_rgba(0,0,0,0.4)] hover:bg-[#080A09] hover:border-[#19231C] hover:shadow-[0_20px_45px_rgba(0,0,0,0.55)] transition-all duration-300 transform flex flex-col justify-between opacity-0"
                   >
                     <div>
                       <div className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-3 sm:mb-4 rounded-xl border border-[#789B63]/40 bg-[#19231C]/80 flex items-center justify-center shadow-[0_0_15px_rgba(120,155,99,0.3)] group-hover:scale-110 transition-transform">

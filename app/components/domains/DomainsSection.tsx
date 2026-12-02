@@ -106,41 +106,65 @@ export default function DomainsSection() {
     };
   }, []);
 
-  // Gentle ambient bottom mist drift
+  // Gentle ambient bottom mist drift (runs ONLY while #domains is near/in viewport)
   useEffect(() => {
-    if (prefersReducedMotion) return;
+    if (prefersReducedMotion || !sectionRef.current) return;
 
+    const tweens: gsap.core.Tween[] = [];
     const ctx = gsap.context(() => {
       if (fogBackRef.current) {
-        gsap.to(fogBackRef.current, {
-          xPercent: -4,
-          duration: 18,
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-        });
+        tweens.push(
+          gsap.to(fogBackRef.current, {
+            xPercent: -4,
+            duration: 18,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+            paused: true,
+          })
+        );
       }
       if (fogMidRef.current) {
-        gsap.to(fogMidRef.current, {
-          xPercent: 5,
-          duration: 13,
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-        });
+        tweens.push(
+          gsap.to(fogMidRef.current, {
+            xPercent: 5,
+            duration: 13,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+            paused: true,
+          })
+        );
       }
       if (fogFrontRef.current) {
-        gsap.to(fogFrontRef.current, {
-          xPercent: -6,
-          duration: 9,
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-        });
+        tweens.push(
+          gsap.to(fogFrontRef.current, {
+            xPercent: -6,
+            duration: 9,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+            paused: true,
+          })
+        );
       }
     }, sectionRef);
 
-    return () => ctx.revert();
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        for (const tw of tweens) {
+          if (entry.isIntersecting) tw.play();
+          else tw.pause();
+        }
+      },
+      { rootMargin: "200px", threshold: 0.01 }
+    );
+    observer.observe(sectionRef.current);
+
+    return () => {
+      observer.disconnect();
+      ctx.revert();
+    };
   }, [prefersReducedMotion]);
 
   // Main ScrollTrigger Approach + Pinned 0-100 Master Choreography
@@ -280,8 +304,19 @@ export default function DomainsSection() {
       // Slowed runway (+720% desktop / +500% mobile) + scrub: 1.5 for smooth pacing
       // ------------------------------------------------------------------
       let lastInteractive = false;
+      let lastBgOpaque = false;
       const bgLightProxy = { val: 0 };
       const orbLightProxy = { val: 0 };
+
+      const setBgOcclusion = (opaque: boolean) => {
+        if (opaque === lastBgOpaque) return;
+        lastBgOpaque = opaque;
+        window.dispatchEvent(
+          new CustomEvent("hacksync-bg-occlusion", {
+            detail: { source: "domains", opaque },
+          })
+        );
+      };
 
       const masterTl = gsap.timeline({
         scrollTrigger: {
@@ -295,9 +330,11 @@ export default function DomainsSection() {
           invalidateOnRefresh: true,
           onToggle: (self) => {
             sharedLightningScheduler.setSectionActive(self.isActive);
+            if (!self.isActive) setBgOcclusion(false);
           },
           onUpdate: (self) => {
             const p = self.progress; // 0..1
+            setBgOcclusion(p >= 0.30 && p <= 0.88);
             const nowInteractive = p >= 0.735 && p <= 0.875;
             if (nowInteractive !== lastInteractive) {
               lastInteractive = nowInteractive;
@@ -640,6 +677,11 @@ export default function DomainsSection() {
     return () => {
       cancelAnimationFrame(rafRefresh);
       sharedLightningScheduler.setSectionActive(false);
+      window.dispatchEvent(
+        new CustomEvent("hacksync-bg-occlusion", {
+          detail: { source: "domains", opaque: false },
+        })
+      );
       ctx.revert();
     };
   }, [isMobile]);
@@ -730,11 +772,11 @@ export default function DomainsSection() {
         style={
           fogTextures
             ? {
-                backgroundImage: `url(${fogTextures.backUrl})`,
-                backgroundSize: "100% 100%",
-                backgroundPosition: "center bottom",
-                backgroundRepeat: "no-repeat",
-              }
+              backgroundImage: `url(${fogTextures.backUrl})`,
+              backgroundSize: "100% 100%",
+              backgroundPosition: "center bottom",
+              backgroundRepeat: "no-repeat",
+            }
             : undefined
         }
       />
@@ -747,11 +789,11 @@ export default function DomainsSection() {
         style={
           fogTextures
             ? {
-                backgroundImage: `url(${fogTextures.midUrl})`,
-                backgroundSize: "100% 100%",
-                backgroundPosition: "center bottom",
-                backgroundRepeat: "no-repeat",
-              }
+              backgroundImage: `url(${fogTextures.midUrl})`,
+              backgroundSize: "100% 100%",
+              backgroundPosition: "center bottom",
+              backgroundRepeat: "no-repeat",
+            }
             : undefined
         }
       />
@@ -803,9 +845,8 @@ export default function DomainsSection() {
                     onPointerMove={(e) => active && handleOrbPointerMove(idx, e)}
                     onPointerLeave={() => handleOrbPointerLeave(idx)}
                     onClick={() => active && handleOpenDomain(domain, idx)}
-                    className={`relative z-10 w-full h-full rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#EFFFE6] ${
-                      active ? "pointer-events-auto cursor-pointer" : "pointer-events-none"
-                    }`}
+                    className={`relative z-10 w-full h-full rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#EFFFE6] ${active ? "pointer-events-auto cursor-pointer" : "pointer-events-none"
+                      }`}
                   >
                     <Image
                       src={domain.orbSrc}
@@ -883,11 +924,11 @@ export default function DomainsSection() {
           style={
             fogTextures
               ? {
-                  backgroundImage: `url(${fogTextures.frontUrl})`,
-                  backgroundSize: "100% 100%",
-                  backgroundPosition: "center bottom",
-                  backgroundRepeat: "no-repeat",
-                }
+                backgroundImage: `url(${fogTextures.frontUrl})`,
+                backgroundSize: "100% 100%",
+                backgroundPosition: "center bottom",
+                backgroundRepeat: "no-repeat",
+              }
               : undefined
           }
         />
