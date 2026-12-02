@@ -427,19 +427,19 @@ export async function createTimelineScene(
   standbyPanel.position.set(startCamX, 0.04, 0.015);
   screenGroup.add(standbyPanel);
 
-  // Main Sacred Timeline bright yellow-orange core beam
+  // Main Sacred Timeline bright yellow-orange core beam (slightly thicker spine)
   const mainStrip = buildCurveStripGeometry(base.length);
   writeCurveStripGeometry(base, mainStrip.posAttr, mainStrip.normAttr, 0.01);
-  const beamMat = createCoreMaterial([1.0, 0.97, 0.78], [0.92, 0.54, 0.14], [0.76, 0.28, 0.06], 0.056);
+  const beamMat = createCoreMaterial([1.0, 0.97, 0.78], [0.92, 0.54, 0.14], [0.76, 0.28, 0.06], 0.082);
   const beam = new THREE.Mesh(mainStrip.geometry, beamMat);
   screenGroup.add(beam);
 
-  // 4 thin orange helical spiral tendrils wrapping around the main yellow-orange line
+  // 4 ultra-thin orange helical spiral tendrils hugging closely around the main line
   const MAIN_SPIRAL_CONFIGS = [
-    { radius: 0.056, halfWidth: 0.011, freq: 62.0, phaseOffset: 0.0 },
-    { radius: 0.046, halfWidth: 0.009, freq: 76.0, phaseOffset: Math.PI * 0.55 },
-    { radius: 0.064, halfWidth: 0.01, freq: 52.0, phaseOffset: Math.PI * 1.1 },
-    { radius: 0.038, halfWidth: 0.0085, freq: 88.0, phaseOffset: Math.PI * 1.6 },
+    { radius: 0.025, halfWidth: 0.0048, freq: 64.0, phaseOffset: 0.0 },
+    { radius: 0.020, halfWidth: 0.0042, freq: 78.0, phaseOffset: Math.PI * 0.55 },
+    { radius: 0.030, halfWidth: 0.0046, freq: 54.0, phaseOffset: Math.PI * 1.1 },
+    { radius: 0.017, halfWidth: 0.0038, freq: 92.0, phaseOffset: Math.PI * 1.6 },
   ];
   const mainSpirals = MAIN_SPIRAL_CONFIGS.map((cfg) => {
     const mat = createSpiralMaterial([1.0, 0.76, 0.34], [0.96, 0.40, 0.07], cfg);
@@ -449,12 +449,12 @@ export async function createTimelineScene(
     return { mesh, mat };
   });
 
-  // Per-milestone Infinity-Stone colored Nexus branches (spine + 3 spiral tendrils each)
+  // Per-milestone Infinity-Stone colored Nexus branches (spine + 3 tight thin spiral tendrils each)
   const BRANCH_STEPS = 29;
   const BRANCH_SPIRAL_CONFIGS = [
-    { radius: 0.034, halfWidth: 0.0075, freq: 18.0, phaseOffset: 0.0 },
-    { radius: 0.026, halfWidth: 0.0065, freq: 24.0, phaseOffset: (Math.PI * 2) / 3 },
-    { radius: 0.030, halfWidth: 0.0068, freq: 21.0, phaseOffset: (Math.PI * 4) / 3 },
+    { radius: 0.017, halfWidth: 0.0038, freq: 20.0, phaseOffset: 0.0 },
+    { radius: 0.013, halfWidth: 0.0034, freq: 26.0, phaseOffset: (Math.PI * 2) / 3 },
+    { radius: 0.015, halfWidth: 0.0036, freq: 23.0, phaseOffset: (Math.PI * 4) / 3 },
   ];
 
   const auraCanvas = document.createElement("canvas");
@@ -493,7 +493,7 @@ export async function createTimelineScene(
     const branchStrip = buildCurveStripGeometry(BRANCH_STEPS);
 
     const branchGroup = new THREE.Group();
-    const coreMat = createCoreMaterial(theme.core, theme.glow, theme.halo, 0.034);
+    const coreMat = createCoreMaterial(theme.core, theme.glow, theme.halo, 0.042);
     const coreMesh = new THREE.Mesh(branchStrip.geometry, coreMat);
     coreMesh.frustumCulled = false;
     branchGroup.add(coreMesh);

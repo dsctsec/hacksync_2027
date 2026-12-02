@@ -111,8 +111,50 @@ export default function FAQSection() {
   const rowRefs = useRef<(HTMLDivElement | null)[]>([]);
   const anchorRefs = useRef<(HTMLDivElement | null)[]>([]);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const clickAudioRef = useRef<HTMLAudioElement | null>(null);
+  const lastHoveredRef = useRef<number | null>(null);
 
   const activeIndex = hoveredIndex ?? focusedIndex ?? pinnedIndex;
+
+  useEffect(() => {
+    const audio = new Audio("/click.mp3");
+    audio.preload = "auto";
+    audio.volume = 0.45;
+    clickAudioRef.current = audio;
+
+    return () => {
+      audio.pause();
+      clickAudioRef.current = null;
+    };
+  }, []);
+
+  const playHoverClick = useCallback(() => {
+    const audio = clickAudioRef.current;
+    if (!audio) return;
+    audio.currentTime = 0;
+    const playPromise = audio.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {
+        // Ignore browser autoplay gate before first user gesture
+      });
+    }
+  }, []);
+
+  const handleDesktopHover = useCallback(
+    (index: number) => {
+      if (lastHoveredRef.current !== index) {
+        lastHoveredRef.current = index;
+        playHoverClick();
+      }
+      setHoveredIndex(index);
+    },
+    [playHoverClick]
+  );
+
+  const handleDesktopListLeave = useCallback(() => {
+    lastHoveredRef.current = null;
+    setHoveredIndex(null);
+  }, []);
 
   const toggleAccordion = (index: number) => {
     setOpenIndex(openIndex === index ? null : index);
@@ -273,7 +315,7 @@ export default function FAQSection() {
 
         <div
           className="faq-desktop-list w-full"
-          onMouseLeave={() => setHoveredIndex(null)}
+          onMouseLeave={handleDesktopListLeave}
         >
           {FAQS.map((faq, index) => {
             const isPinned = pinnedIndex === index;
@@ -289,7 +331,7 @@ export default function FAQSection() {
                 data-active={isRowActive ? "true" : "false"}
                 data-card-open={isCardOpen ? "true" : "false"}
                 className="faq-row-wrap"
-                onMouseEnter={() => setHoveredIndex(index)}
+                onMouseEnter={() => handleDesktopHover(index)}
               >
                 <button
                   type="button"
