@@ -7,7 +7,7 @@ import { INFINITY_STONE_THEMES } from "./TVAStoneThemes";
 import type { createTimelineScene } from "./TVATimelineScene";
 
 type Milestone = { day: string; date: string; title: string; time: string; description: string };
-const REVEAL_START = 0.12;
+const REVEAL_START = 0.05;
 const REVEAL_END = 0.94;
 const clamp = gsap.utils.clamp;
 const smooth = (value: number) => {
@@ -43,8 +43,8 @@ export default function TVATimeline({ milestones }: { milestones: Milestone[] })
     let visible = false;
     let requested = false;
     let frameId = 0;
-    let width = 0;
-    let height = 0;
+    let width = surface.clientWidth || window.innerWidth;
+    let height = surface.clientHeight || window.innerHeight;
     let lastPaint = -Infinity;
     let shown = -2;
     let lastOpaque = false;
@@ -63,7 +63,8 @@ export default function TVATimeline({ milestones }: { milestones: Milestone[] })
       frameId = 0;
       if (!visible || !scene || document.hidden || (motion.matches && !cinematic)) return;
       requestFrame();
-      if (!width || !height || now - lastPaint < (width < 640 ? 30 : 15)) return;
+      if (!width || !height) return;
+      if (width < 640 && now - lastPaint < 24) return;
       lastPaint = now;
 
       const progress = playhead.value;
@@ -92,7 +93,7 @@ export default function TVATimeline({ milestones }: { milestones: Milestone[] })
         const label = labels.current[index];
         if (!label) return { show: false, tipX: 0, edge: 0 };
         const current = index === active;
-        const safeTop = narrow ? 118 : 134;
+        const safeTop = narrow ? 126 : 146;
         const safeBottom = narrow ? 40 : 44;
         const inFrame = x > 14 && x < width - 14 && y > safeTop - 24 && y < height - safeBottom;
         const show =
@@ -153,10 +154,10 @@ export default function TVATimeline({ milestones }: { milestones: Milestone[] })
       }
 
       if (!approach) {
-        gsap.set(monitor, { scale: 0.94, opacity: 0.15, transformOrigin: "center center" });
+        gsap.set(monitor, { scale: 0.96, opacity: 0.6, transformOrigin: "center center" });
         approach = gsap.fromTo(
           monitor,
-          { scale: 0.94, opacity: 0.15 },
+          { scale: 0.96, opacity: 0.6 },
           {
             scale: 1,
             opacity: 1,
@@ -164,7 +165,7 @@ export default function TVATimeline({ milestones }: { milestones: Milestone[] })
             scrollTrigger: {
               trigger: journey,
               start: "top 95%",
-              end: "top top",
+              end: "top 18%",
               scrub: true,
               invalidateOnRefresh: true,
               onUpdate: (self) => {
@@ -202,6 +203,10 @@ export default function TVATimeline({ milestones }: { milestones: Milestone[] })
 
       setStatus(scene ? "ready" : "loading");
       requestFrame();
+      requestAnimationFrame(() => {
+        ScrollTrigger.sort();
+        ScrollTrigger.refresh();
+      });
     }
 
     const view = new IntersectionObserver(
@@ -218,8 +223,8 @@ export default function TVATimeline({ milestones }: { milestones: Milestone[] })
       height = surface.clientHeight;
       if (!width || !height) return;
       scene?.resize(width, height);
-      approach?.scrollTrigger?.refresh();
-      scrub?.scrollTrigger?.refresh();
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
       requestFrame();
     });
     resize.observe(surface);
@@ -300,7 +305,7 @@ export default function TVATimeline({ milestones }: { milestones: Milestone[] })
   const archive = (
     <ol className="tva-archive-list" data-cinematic={cinematic} data-status={status}>
       {milestones.map((item) => (
-        <li key={item.title}>
+        <li key={`${item.day}-${item.time}-${item.title}`}>
           <p>{item.day} / {item.date} / {item.time}</p>
           <h3>{item.title}</h3>
           <p>{item.description}</p>
@@ -328,7 +333,7 @@ export default function TVATimeline({ milestones }: { milestones: Milestone[] })
                 const stone = INFINITY_STONE_THEMES[index % INFINITY_STONE_THEMES.length];
                 return (
                   <li
-                    key={item.title}
+                    key={`${item.day}-${item.time}-${item.title}`}
                     hidden
                     style={
                       {

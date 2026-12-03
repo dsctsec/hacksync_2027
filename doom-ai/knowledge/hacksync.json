@@ -1,0 +1,159 @@
+{
+  "event": "HackSync 2027",
+  "datesLabel": {
+    "en": "22–23 January 2027",
+    "hi": "22–23 जनवरी 2027",
+    "hinglish": "22–23 January 2027"
+  },
+  "sources": {
+    "overview": "HACKSYNC DRAFT (1)_compressed.pdf, pp. 2–3",
+    "dates": "HACKSYNC DRAFT (1)_compressed.pdf, pp. 5–7",
+    "contact": "HACKSYNC DRAFT (1)_compressed.pdf, p. 16",
+    "registration": "HACKSYNC DRAFT (1)_compressed.pdf, pp. 4–5",
+    "domains": "HACKSYNC DRAFT (1)_compressed.pdf, pp. 3–4, 6, 9",
+    "schedule": "HACKSYNC DRAFT (1)_compressed.pdf, pp. 6–7",
+    "venue": "HACKSYNC DRAFT (1)_compressed.pdf, p. 5",
+    "prizes": "HACKSYNC DRAFT (1)_compressed.pdf, p. 5",
+    "rules": "HACKSYNC DRAFT (1)_compressed.pdf, pp. 4–5, 8–9"
+  },
+  "actions": {
+    "registration": null,
+    "domains": null,
+    "schedule": null,
+    "contact": "mailto:dsctsec@gmail.com"
+  },
+  "suggested": [
+    "dates",
+    "registration",
+    "domains",
+    "schedule"
+  ],
+  "faq": [
+    {
+      "id": "overview",
+      "topic": "what is HackSync, about the event, edition, who runs or hosts HackSync, about GDG TSEC",
+      "question": {
+        "en": "What is HackSync?",
+        "hi": "HackSync क्या है?",
+        "hinglish": "HackSync kya hai?"
+      },
+      "answer": {
+        "en": "**HackSync 3.0** is a **24-hour offline hackathon** run by **GDG TSEC**, the student developer community at Thadomal Shahani Engineering College. Students tackle real-world problems and build prototypes with mentor support.",
+        "hi": "**HackSync 3.0** एक **24 घंटे का ऑफलाइन हैकाथॉन** है। इसे Thadomal Shahani Engineering College का छात्र डेवलपर समुदाय **GDG TSEC** आयोजित करता है। छात्र मेंटर की मदद से वास्तविक समस्याओं के प्रोटोटाइप बनाते हैं।",
+        "hinglish": "**HackSync 3.0** ek **24-hour offline hackathon** hai, jo Thadomal Shahani Engineering College ki student developer community **GDG TSEC** organise karti hai. Students mentors ki help se real-world problems ke prototypes banate hain."
+      }
+    },
+    {
+      "id": "dates",
+      "topic": "event dates, when is the hackathon",
+      "question": {
+        "en": "When is HackSync?",
+        "hi": "HackSync कब है?",
+        "hinglish": "HackSync kab hai?"
+      },
+      "answer": {
+        "en": "According to the draft brochure, **HackSync 3.0** runs on **{{dates}}**. Reporting starts at **8:00 AM IST on 22 January**.",
+        "hi": "ड्राफ्ट ब्रोशर के अनुसार **HackSync 3.0** **{{dates}}** को होगा। रिपोर्टिंग **22 जनवरी को सुबह 8 बजे IST** से है।",
+        "hinglish": "Draft brochure ke hisaab se **HackSync 3.0** **{{dates}}** ko hai. Reporting **22 January, 8:00 AM IST** se hai."
+      }
+    },
+    {
+      "id": "registration",
+      "topic": "registration, application form, sign-ups, fees, deadlines, registration status",
+      "question": {
+        "en": "How do I register?",
+        "hi": "रजिस्ट्रेशन कैसे करें?",
+        "hinglish": "Register kaise karun?"
+      },
+      "answer": {
+        "en": "The draft brochure lists **15 January 2027** as the registration deadline. Engineering students can apply in teams of **3–4**, including across colleges. The top **50 teams** qualify through interviews. The brochure gives no application URL or fee. **Contact organisers** for those details.",
+        "hi": "ड्राफ्ट ब्रोशर में रजिस्ट्रेशन की अंतिम तारीख **15 जनवरी 2027** है। इंजीनियरिंग छात्र **3–4** की टीम में आवेदन कर सकते हैं। अलग-अलग कॉलेजों के छात्र एक टीम बना सकते हैं। इंटरव्यू से शीर्ष **50 टीमें** चुनी जाएँगी। आवेदन लिंक या शुल्क के लिए आयोजकों से पूछें।",
+        "hinglish": "Draft brochure mein registration deadline **15 January 2027** hai. Engineering students **3–4** ki team mein apply kar sakte hain, including inter-college teams. Interview se top **50 teams** select hongi. Application link ya fee ke liye organisers se poochho."
+      }
+    },
+    {
+      "id": "domains",
+      "topic": "hackathon domains, tracks, themes, problem statements",
+      "question": {
+        "en": "What are the domains?",
+        "hi": "कौन-से डोमेन हैं?",
+        "hinglish": "Kaun se domains hain?"
+      },
+      "answer": {
+        "en": "The draft brochure lists three domains: **Web**, **AI/ML**, and **Blockchain**. Organisers release the problem statements at **9:00 AM IST on 22 January**. Each team picks one statement.",
+        "hi": "ड्राफ्ट ब्रोशर में तीन डोमेन हैं: **Web**, **AI/ML** और **Blockchain**। आयोजक समस्या-विवरण **22 जनवरी को सुबह 9 बजे IST** जारी करेंगे। हर टीम एक समस्या चुनेगी।",
+        "hinglish": "Draft brochure mein teen domains hain: **Web**, **AI/ML**, aur **Blockchain**. Organisers **22 January, 9:00 AM IST** par problem statements release karenge. Har team ek statement choose karegi."
+      }
+    },
+    {
+      "id": "schedule",
+      "topic": "detailed schedule, event times, rounds, agenda, duration, check-in",
+      "question": {
+        "en": "Is the schedule out?",
+        "hi": "शेड्यूल क्या है?",
+        "hinglish": "Schedule kya hai?"
+      },
+      "answer": {
+        "en": "**Draft schedule · IST**\n\n- **22 January:** 8 AM reporting, 9 AM problem statements, 1 PM lunch, 6:30 PM mentor interaction, 8:30 PM dinner.\n- **23 January:** 8 AM breakfast, 9 AM hacking and submissions close, 9:30 AM internal judging, 1 PM top 15 announced, 2 PM external judging, 4 PM winners announced.",
+        "hi": "**ड्राफ्ट शेड्यूल · IST**\n\n- **22 जनवरी:** सुबह 8 बजे रिपोर्टिंग, 9 बजे समस्या-विवरण, दोपहर 1 बजे लंच, शाम 6:30 बजे मेंटर से बातचीत, रात 8:30 बजे डिनर।\n- **23 जनवरी:** सुबह 8 बजे नाश्ता, 9 बजे हैकिंग और सबमिशन बंद, 9:30 बजे आंतरिक जजिंग, दोपहर 1 बजे शीर्ष 15 की घोषणा, 2 बजे बाहरी जजिंग, शाम 4 बजे विजेताओं की घोषणा।",
+        "hinglish": "**Draft schedule · IST**\n\n- **22 January:** 8 AM reporting, 9 AM problem statements, 1 PM lunch, 6:30 PM mentor interaction, 8:30 PM dinner.\n- **23 January:** 8 AM breakfast, 9 AM hacking aur submissions close, 9:30 AM internal judging, 1 PM top 15 announce, 2 PM external judging, 4 PM winners announce."
+      }
+    },
+    {
+      "id": "venue",
+      "topic": "event location, venue, address, event format, online/offline",
+      "question": {
+        "en": "Where is the event?",
+        "hi": "आयोजन कहाँ होगा?",
+        "hinglish": "Event kahan hoga?"
+      },
+      "answer": {
+        "en": "The draft brochure lists **Thadomal Shahani Engineering College, Bandra, Mumbai**. The hackathon is **offline**, and every team member must be at the venue throughout the 24 hours.",
+        "hi": "ड्राफ्ट ब्रोशर के अनुसार आयोजन **Thadomal Shahani Engineering College, Bandra, Mumbai** में **ऑफलाइन** होगा। हर टीम सदस्य को पूरे 24 घंटे स्थल पर रहना होगा।",
+        "hinglish": "Draft brochure ke hisaab se venue **Thadomal Shahani Engineering College, Bandra, Mumbai** hai. Hackathon **offline** hai aur team ke sab members ko poore 24 hours venue par rehna hoga."
+      }
+    },
+    {
+      "id": "prizes",
+      "topic": "prizes, prize pool, awards, certificates, rewards",
+      "question": {
+        "en": "What are the prizes?",
+        "hi": "पुरस्कार क्या हैं?",
+        "hinglish": "Prizes kya hain?"
+      },
+      "answer": {
+        "en": "The prize pool is **to be announced** in the draft brochure. It gives no certificate or prize breakdown.",
+        "hi": "ड्राफ्ट ब्रोशर के अनुसार पुरस्कार राशि की **घोषणा बाकी है**। प्रमाणपत्र या पुरस्कारों का विवरण अभी नहीं दिया गया है।",
+        "hinglish": "Draft brochure mein prize pool **abhi announce hona baaki hai**. Certificate ya prize breakdown diya nahi gaya hai."
+      }
+    },
+    {
+      "id": "rules",
+      "topic": "rules, team size, eligibility, judging, submissions, solo participation",
+      "question": {
+        "en": "What are the rules?",
+        "hi": "नियम क्या हैं?",
+        "hinglish": "Rules kya hain?"
+      },
+      "answer": {
+        "en": "**Draft rules:** Teams of **3–4 engineering students** can include members from different colleges. The top **50 teams** qualify through interviews. Bring college ID and registration confirmation and stay on-site for the full 24 hours.\n\nPick one organiser-provided problem. Build during the event. Public libraries, APIs and frameworks are allowed. Pre-built projects and plagiarism are prohibited. Submit the repository and demo or presentation by **9 AM IST on 23 January**.\n\nThe top **15** advance from internal to external judging. Criteria are innovation, technical complexity, feasibility, impact and presentation. The judges’ decision is final. Follow the code of conduct and bring your own devices.",
+        "hi": "**ड्राफ्ट नियम:** **3–4 इंजीनियरिंग छात्रों** की टीम में अलग-अलग कॉलेजों के छात्र हो सकते हैं। इंटरव्यू से शीर्ष **50 टीमें** चुनी जाएँगी। कॉलेज ID और रजिस्ट्रेशन की पुष्टि लाएँ तथा पूरे 24 घंटे स्थल पर रहें।\n\nआयोजकों की एक समस्या चुनें और प्रोजेक्ट आयोजन के दौरान बनाएँ। सार्वजनिक लाइब्रेरी, API और फ्रेमवर्क इस्तेमाल कर सकते हैं। पहले से बने प्रोजेक्ट और नकल वर्जित हैं। रिपॉज़िटरी और डेमो या प्रेज़ेंटेशन **23 जनवरी को सुबह 9 बजे IST** तक जमा करें।\n\nशीर्ष **15 टीमें** आंतरिक जजिंग से बाहरी जजिंग में जाएँगी। मूल्यांकन नवाचार, तकनीकी जटिलता, व्यवहार्यता, प्रभाव और प्रस्तुति पर होगा। जजों का निर्णय अंतिम है। आचार संहिता का पालन करें और अपने उपकरण लाएँ।",
+        "hinglish": "**Draft rules:** **3–4 engineering students** ki inter-college team allowed hai. Interview se top **50 teams** qualify karti hain. College ID aur registration confirmation lao aur poore 24 hours venue par raho.\n\nOrganisers ki ek problem choose karo aur event ke dauran project banao. Public libraries, APIs aur frameworks allowed hain. Pre-built projects aur plagiarism allowed nahi hain. Repository aur demo ya presentation **23 January, 9 AM IST** tak submit karo.\n\nInternal judging se top **15 teams** external judging mein jaati hain. Criteria innovation, technical complexity, feasibility, impact aur presentation hain. Judges ka decision final hai. Code of conduct follow karo aur apne devices lao."
+      }
+    },
+    {
+      "id": "contact",
+      "topic": "organiser contact, email, support, who to ask",
+      "question": {
+        "en": "How can I contact the organisers?",
+        "hi": "आयोजकों से कैसे संपर्क करें?",
+        "hinglish": "Organisers se kaise contact karun?"
+      },
+      "answer": {
+        "en": "Email **GDG TSEC** at [dsctsec@gmail.com](mailto:dsctsec@gmail.com).",
+        "hi": "**GDG TSEC** को [dsctsec@gmail.com](mailto:dsctsec@gmail.com) पर ईमेल करें।",
+        "hinglish": "**GDG TSEC** ko [dsctsec@gmail.com](mailto:dsctsec@gmail.com) par email karo."
+      }
+    }
+  ]
+}
