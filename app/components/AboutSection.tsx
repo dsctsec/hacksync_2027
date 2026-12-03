@@ -116,16 +116,11 @@ export default function AboutSection({
           if (videoRef.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
             videoRef.current.play().catch(() => {});
           }
-<<<<<<< Updated upstream
         } else {
           // Pause when completely offscreen or covered by #domains to preserve GPU & battery
           if (videoRef.current) {
             videoRef.current.pause();
           }
-=======
-        } else if (videoRef.current) {
-          videoRef.current.pause();
->>>>>>> Stashed changes
         }
       },
       { threshold: 0.05, rootMargin: "250px" }
@@ -163,39 +158,19 @@ export default function AboutSection({
             <source src="/doom_edit.mp4" type="video/mp4" />
           </video>
 
-<<<<<<< Updated upstream
-          {/* 
-            Layered overlays for contrast & seamless transition:
-            1. Base dark tint to preserve high contrast for text and cards
-            2. Vertical gradient blending from Hero (top) and into Domains (bottom)
-            3. Radial vignette keeping focus on central content
-            4. Subtle sage atmospheric wash matching site aesthetic
-          */}
-          <div className="absolute inset-0 bg-[#080A09]/78" />
-=======
           <div className="absolute inset-0 bg-[#080A09]/75 backdrop-brightness-75" />
->>>>>>> Stashed changes
           <div className="absolute inset-0 bg-gradient-to-b from-[#080A09] via-transparent to-[#080A09]" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_25%,rgba(8,10,9,0.85)_80%,#080A09_100%)]" />
         </div>
       )}
 
       {/* Background ambient reactor glow */}
-<<<<<<< Updated upstream
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[radial-gradient(circle_at_center,rgba(120,155,99,0.08)_0%,transparent_70%)] pointer-events-none -z-10" />
-
-      <div className="relative z-10 max-w-6xl mx-auto">
-        {/* Section Header */}
-        <div id="about-header" className="text-center mb-16 will-change-transform">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#789B63]/30 bg-[#101510]/92 mb-4 shadow-[0_0_15px_rgba(120,155,99,0.1)]">
-=======
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[620px] h-[620px] bg-[radial-gradient(circle_at_center,rgba(120,155,99,0.08)_0%,transparent_70%)] pointer-events-none -z-10 blur-3xl" />
 
       <div className="relative z-10 max-w-6xl mx-auto">
         {/* Section Header */}
         <div id="about-header" className="text-center mb-14 will-change-transform">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#789B63]/30 bg-[#101510]/70 backdrop-blur-md mb-4 shadow-[0_0_15px_rgba(120,155,99,0.12)]">
->>>>>>> Stashed changes
             <Shield className="w-3.5 h-3.5 text-[#A8C58B]" />
             <span className="text-xs font-mono uppercase tracking-[0.25em] text-[#A8C58B]">
               OPERATION BRIEFING
@@ -212,17 +187,6 @@ export default function AboutSection({
           <div className="w-24 h-1 bg-gradient-to-r from-transparent via-[#789B63] to-transparent mx-auto rounded-full shadow-[0_0_10px_rgba(120,155,99,0.5)]" />
         </div>
 
-<<<<<<< Updated upstream
-        {/* Central Directive Card */}
-        <div
-          id="about-directive"
-          className={`relative rounded-3xl border border-[#789B63]/25 bg-[#101510]/92 p-8 sm:p-12 shadow-[0_4px_35px_rgba(0,0,0,0.5)] mb-12 overflow-hidden transition-all duration-700 transform will-change-transform ${
-            isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-          }`}
-        >
-          {/* Subtle circuit line decoration */}
-          <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-[#789B63]/10 via-transparent to-transparent pointer-events-none" />
-=======
         {/* Asymmetric 12-Col Bento Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6 items-stretch">
           {/* Left 7 Cols: Operation Directive Dossier */}
@@ -251,7 +215,6 @@ export default function AboutSection({
               }}
             />
             <HudCorners />
->>>>>>> Stashed changes
 
             <div className="relative z-10">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
