@@ -815,7 +815,7 @@ export async function createTimelineScene(
       backdropMat.uniforms.uClock.value = time;
       backdropMat.uniforms.uCamX.value = camX;
 
-      const standbyFade = 1 - smooth(0.04, 0.14, progress);
+      const standbyFade = 1 - smooth(0.015, 0.08, progress);
       standbyPanel.visible = standbyFade > 0.01;
       standbyMaterial.opacity =
         standbyFade * (0.96 + Math.sin(time * 8.3) * 0.02 + Math.sin(time * 19) * 0.012);

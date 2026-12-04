@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
     "*.ngrok.io",
   ],
   experimental: {
+    agentUpgrade: "security",
     agentFeedback: true,
   },
   cacheComponents: true,

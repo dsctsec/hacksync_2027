@@ -350,7 +350,7 @@ export class TVAScreenRenderer {
 
     ctx.font = "16px 'Courier New', monospace";
     ctx.fillStyle = "rgba(240, 238, 230, 0.75)";
-    ctx.fillText("SACRED TIMELINE // HACKSYNC 2.0 PROTOCOL", 800, 52);
+    ctx.fillText("SACRED TIMELINE // HACKSYNC 3.0 PROTOCOL", 800, 52);
 
     // Active status pill
     const pulseAlpha = 0.7 + Math.sin(time * 4) * 0.3;
@@ -366,18 +366,18 @@ export class TVAScreenRenderer {
     // Day region markers along top of timeline
     ctx.font = "bold 14px 'Courier New', monospace";
     ctx.fillStyle = "rgba(185, 154, 96, 0.85)";
-    ctx.fillText("DAY 01 - INCEPTION", 230, 85);
+    ctx.fillText("DAY 01 · 22 JAN 2027", 230, 85);
 
     ctx.fillStyle = "rgba(120, 168, 154, 0.85)";
-    ctx.fillText("DAY 02 - ACCELERATION", 820, 85);
+    ctx.fillText("24-HOUR OFFLINE SPRINT", 820, 85);
 
     ctx.fillStyle = "rgba(168, 156, 185, 0.85)";
-    ctx.fillText("DAY 03 - GLORY & CLIMAX", 1410, 85);
+    ctx.fillText("DAY 02 · 23 JAN 2027", 1410, 85);
 
     // Bottom telemetry line
     ctx.font = "14px 'Courier New', monospace";
     ctx.fillStyle = "rgba(197, 199, 189, 0.50)";
-    ctx.fillText("CHRONO COORD: 14.01.2026 -> 16.01.2026", 80, height - 35);
+    ctx.fillText("CHRONO COORD: 22.01.2027 -> 23.01.2027", 80, height - 35);
     ctx.fillText(`VARIANCE SYNC: ${Math.round(progress * 100)}%`, 860, height - 35);
     ctx.fillText("STABILITY THRESHOLD: NOMINAL [NO PRUNING REQUIRED]", 1420, height - 35);
 

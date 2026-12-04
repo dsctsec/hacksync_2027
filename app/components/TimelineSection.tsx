@@ -14,85 +14,79 @@ const TIMELINE_DATA: Record<
 > = {
   day1: {
     label: "DAY 1",
-    date: "14TH JANUARY 2026",
+    date: "22 JAN 2027",
     events: [
       {
-        time: "05:00 – 05:30 PM",
-        title: "Welcome and further instructions",
+        time: "8:00 A.M.",
+        title: "Reporting",
         description:
-          "Opening ceremony, rules disclosure, platform orientation, and guidelines briefed by GDG TSEC core team.",
+          "Team check-in at Thadomal Shahani Engineering College, Bandra, with valid college ID and registration confirmation.",
       },
       {
-        time: "06:00 PM",
-        title: "PS Release and PS form Submission",
+        time: "9:00 A.M.",
+        title: "Problem Statements Allocation",
         description:
-          "Problem statements unlocked across Web, AI/ML, Blockchain, and Open Innovation domains.",
+          "Organizer-curated problem statements released across Web, AI/ML, and Blockchain; each team selects one and begins the 24-hour build.",
       },
       {
-        time: "06:45 PM",
-        title: "Final PS allocation and Hacking Begins!",
+        time: "1:00 P.M.",
+        title: "Lunch",
         description:
-          "Official timer initiated. Git repositories initialized and live hacking commencing across teams.",
+          "Midday refueling break on campus as teams architect core systems and initial prototypes.",
       },
       {
-        time: "09:30 PM",
-        title: "Mentorship Round 1: Architecture Review",
+        time: "6:30 P.M.",
+        title: "Mentor Interaction",
         description:
-          "Domain specialists assess initial system architecture, tech stack suitability, and feasibility.",
+          "One-on-one technical guidance, architecture review, and debugging feedback with mentors.",
+      },
+      {
+        time: "8:30 P.M.",
+        title: "Dinner",
+        description:
+          "Evening meal before the overnight 24-hour development sprint at the venue.",
       },
     ],
   },
   day2: {
     label: "DAY 2",
-    date: "15TH JANUARY 2026",
+    date: "23 JAN 2027",
     events: [
       {
-        time: "09:00 AM",
-        title: "Mid-Evaluation Checkpoint & Progress Audit",
+        time: "8:00 A.M.",
+        title: "Breakfast",
         description:
-          "Core logic verification, baseline feature inspection, and technical milestone evaluations.",
+          "Morning fuel as teams finalize repositories, live demos, and presentation decks.",
       },
       {
-        time: "02:00 PM",
-        title: "Mentorship Round 2: Refinement & Polishing",
+        time: "9:00 A.M.",
+        title: "Hackathon Concludes, Submission Closes",
         description:
-          "One-on-one debugging assistance, API integration reviews, and optimization feedback.",
+          "The 24-hour build window concludes; final repositories and demo presentations are locked before the deadline.",
       },
       {
-        time: "08:00 PM",
-        title: "Pitch Deck Preparation & Dry Run",
+        time: "9:30 A.M.",
+        title: "Judging Round 1",
         description:
-          "Mentors critique demo flow, pitch structure, slide decks, and live prototype stability.",
+          "Internal panel evaluates every team on innovation, technical complexity, feasibility, impact, and presentation.",
       },
       {
-        time: "11:30 PM",
-        title: "Midnight Sprint & Energy Check",
+        time: "1:00 P.M.",
+        title: "Top 15 Teams Announced",
         description:
-          "Late-night developer lounge, coffee refills, and critical bug triage before final morning crunch.",
-      },
-    ],
-  },
-  day3: {
-    label: "DAY 3",
-    date: "16TH JANUARY 2026",
-    events: [
-      {
-        time: "09:00 AM",
-        title: "Final Code Freeze & Devfolio Submission",
-        description:
-          "All commits pushed. Final video demos, documentation, and live deployments locked on Devfolio.",
+          "The top 15 finalist teams advancing from internal evaluation to the grand finale are revealed.",
       },
       {
-        time: "11:00 AM",
-        title: "Grand Jury Defense & Project Demonstrations",
+        time: "2:00 P.M.",
+        title: "Judging Round 2",
         description:
-          "Teams present their solutions live before an esteemed panel of industry leaders and judges.",
+          "The 15 finalists present live before an external panel of industry experts.",
       },
       {
-        time: "03:00 PM",
-        title: "Closing Ceremony & Winner Declaration",
+        time: "4:00 P.M.",
+        title: "Winners Declared",
         description:
-          "Announcing domain victors, runner-ups, sponsor bounties, and concluding HackSync 2.0.",
+          "External judges announce the champions and conclude HackSync 3.0.",
       },
     ],
   },
@@ -108,7 +102,7 @@ export default function TimelineSection() {
       <header className="tva-heading">
         <p className="tva-channel">TVA <span /> Temporal archives</p>
         <h2 id="timeline-title">Sacred<br />Timeline<span>.</span></h2>
-        <p className="tva-archive">Archived schedule · 14–16 January 2026<br />HackSync 2027 takes place 22–23 January.</p>
+        <p className="tva-archive">HackSync 3.0 · 22–23 January 2027<br />Offline 24-hour hackathon at TSEC, Bandra.</p>
       </header>
       <TVATimeline milestones={milestones} />
     </section>
