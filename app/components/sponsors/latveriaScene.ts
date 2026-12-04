@@ -8,6 +8,56 @@ import { arch, batch, box, CHAMBER_DEPTH, chamber, clamp, crest, makeMaterials, 
 import { ASSETS, MARKS } from "./assets";
 
 const Y = new T.Vector3(0, 1, 0);
+const MODEL_RIGHT = new T.Vector3(1, 0, 0);
+const MODEL_FWD = new T.Vector3(0, 0, 1);
+
+interface RigControl {
+  bone: T.Bone;
+  bindQuat: T.Quaternion;
+  bindPos: T.Vector3;
+  axisX: T.Vector3;
+  axisY: T.Vector3;
+  axisZ: T.Vector3;
+}
+
+function makeRigControl(bone: T.Bone, modelRootInv: T.Quaternion): RigControl {
+  const worldQuat = new T.Quaternion();
+  bone.getWorldQuaternion(worldQuat);
+  const rootRelativeInv = worldQuat.clone().premultiply(modelRootInv).invert();
+  return {
+    bone,
+    bindQuat: bone.quaternion.clone(),
+    bindPos: bone.position.clone(),
+    axisX: MODEL_RIGHT.clone().applyQuaternion(rootRelativeInv).normalize(),
+    axisY: Y.clone().applyQuaternion(rootRelativeInv).normalize(),
+    axisZ: MODEL_FWD.clone().applyQuaternion(rootRelativeInv).normalize(),
+  };
+}
+
+function applyBoneEuler(
+  ctrl: RigControl | undefined,
+  rx: number,
+  ry: number,
+  rz: number,
+  q1: T.Quaternion,
+  q2: T.Quaternion
+) {
+  if (!ctrl) return;
+  q1.copy(ctrl.bindQuat);
+  if (ry) {
+    q2.setFromAxisAngle(ctrl.axisY, ry);
+    q1.multiply(q2);
+  }
+  if (rx) {
+    q2.setFromAxisAngle(ctrl.axisX, rx);
+    q1.multiply(q2);
+  }
+  if (rz) {
+    q2.setFromAxisAngle(ctrl.axisZ, rz);
+    q1.multiply(q2);
+  }
+  ctrl.bone.quaternion.copy(q1);
+}
 
 function dispose(root: T.Object3D) {
   const seen = new Set<T.Material | T.BufferGeometry | T.Texture>();
@@ -139,20 +189,20 @@ export async function createLatveria(canvas: HTMLCanvasElement, sponsors: Sponso
 
     const side = index % 2 === 0 ? 1 : -1;
     const emblemX = side * 2.65;
-    const emblemZ = -8.35;
+    const emblemZ = -11.1;
     const flagship = sponsor?.level === "featured";
     if (sponsor) {
       const shrine = new T.Group();
       shrine.position.set(emblemX, 0, emblemZ);
-      const half = flagship ? 1.69 : 1.45;
-      const top = flagship ? 5.1 : 4.53;
+      const half = flagship ? 2.15 : 1.97;
+      const top = flagship ? 6.25 : 5.95;
       box(shrine, m.recess, 0, top * .43, -.07, half * 2.14, top * .82, .65);
       arch(shrine, m.cutStone, half, top, -.06, .23, .39);
       arch(shrine, m.brass, half - .11, top - .19, .35, .055, .08);
       for (const dy of [.15, .32]) box(shrine, m.stone, 0, dy, .18, half * 2.35, .18, 1.25);
-      crest(shrine, m.brass, 0, 3.83, .39, .46, index % 4);
+      crest(shrine, m.brass, 0, top - .79, .39, .46, index % 4);
       if (sponsor.id === "ethindia") {
-        box(shrine, new T.MeshStandardMaterial({ color: "#bdb69f", roughness: .7 }), 0, 2.6, .41, 1.75, 1.75, .04);
+        box(shrine, new T.MeshStandardMaterial({ color: "#bdb69f", roughness: .7 }), 0, 3.05, .41, 3.8, 3.8, .04);
       }
       frame.add(shrine);
     } else {
@@ -249,24 +299,147 @@ export async function createLatveria(canvas: HTMLCanvasElement, sponsors: Sponso
     const shadow = plane(world, contact, width * 1.95, 2.6, 0, .021, .05);
     shadow.rotateX(-Math.PI / 2);
     const frieze = wash(tint, "floor");
-    plane(world, frieze, final ? 7.0 : 4.75, 4.4, final ? 0 : emblemX, 2.74, final ? -18.7 : emblemZ + .43);
-    const logo = new T.Mesh(gear, new T.MeshBasicMaterial({ transparent: true, opacity: 0, toneMapped: false, depthWrite: false }));
+    plane(world, frieze, final ? 7.0 : 5.0, 5.1, final ? 0 : emblemX, 3.05, final ? -18.7 : emblemZ + .45);
+    const cone = wash("#badcc7", "ray");
+    plane(world, cone, 4.5, 5.4, emblemX, 3.95, emblemZ + .48);
+    const logoSize = new T.Vector2();
+    const logo = new T.Mesh(gear, new T.MeshBasicMaterial({ transparent: true, opacity: 0, toneMapped: false, depthWrite: false, fog: false }));
     if (sponsor && MARKS[sponsor.id]) {
-      logo.position.set(emblemX, flagship ? 2.60 : 2.47, emblemZ + .46);
+      logo.position.set(emblemX, 3.05, emblemZ + .54);
       logo.renderOrder = 7;
       world.add(logo);
       void textureLogo(`${ASSETS}/${MARKS[sponsor.id]}`, signal).then((mark) => {
         if (!mark || signal.aborted) { mark?.texture.dispose(); return; }
-        const size = flagship ? 1.72 : 1.52;
-        logo.scale.set(size * Math.min(1, mark.ratio), size * Math.min(1, 1 / mark.ratio), 1);
+        const size = flagship ? 3.56 : 3.20;
+        logoSize.set(size * Math.min(1, mark.ratio), size * Math.min(1, 1 / mark.ratio));
         logo.material.map = mark.texture;
         logo.material.needsUpdate = true;
       }).catch(() => {});
     } else {
       logo.material.dispose();
     }
-    return { world, design, hinges, beam, ray, spill, contact, frieze, logo, emblemX, emblemZ };
+    return { world, design, hinges, beam, ray, spill, contact, frieze, cone, logoSize, logo, emblemX, emblemZ };
   });
+
+  const throneRoom = slots[slots.length - 1].world;
+  const throneRim = new T.SpotLight("#77d494", 72, 18, 0.72, 0.85, 1.5);
+  throneRim.position.set(2.4, 5.4, -19.2);
+  throneRim.target.position.set(0.3, 2.5, -15.6);
+  throneRoom.add(throneRim, throneRim.target);
+
+  interface DoomRigState {
+    mount: T.Group;
+    scaleFactor: number;
+    bones: Record<string, RigControl>;
+    cloakChains: RigControl[][];
+    qTmp1: T.Quaternion;
+    qTmp2: T.Quaternion;
+  }
+
+  let doomRig: DoomRigState | null = null;
+  let figureRequested = false;
+
+  async function loadFigure() {
+    figureRequested = true;
+    try {
+      const asset = await loader.loadAsync("/3d_models/victor_von_doom.glb");
+      if (signal.aborted) {
+        dispose(asset.scene);
+        return;
+      }
+      asset.scene.updateMatrixWorld(true);
+      const bounds = new T.Box3().setFromObject(asset.scene);
+      const size = bounds.getSize(new T.Vector3());
+      if (!Number.isFinite(size.y) || size.y <= 0) {
+        dispose(asset.scene);
+        return;
+      }
+      const center = bounds.getCenter(new T.Vector3());
+      const targetHeight = 3.42;
+      const scaleFactor = targetHeight / size.y;
+
+      const mount = new T.Group();
+      mount.scale.setScalar(scaleFactor);
+      asset.scene.position.sub(new T.Vector3(center.x, bounds.min.y, center.z));
+      mount.add(asset.scene);
+      mount.position.set(0.88, 0.66, -15.3);
+      mount.updateMatrixWorld(true);
+
+      const modelRootInv = new T.Quaternion();
+      mount.getWorldQuaternion(modelRootInv).invert();
+
+      const bones: Record<string, RigControl> = {};
+      const cloakMap = new Map<string, { num: number; ctrl: RigControl }>();
+
+      asset.scene.traverse((object) => {
+        if (object instanceof T.Mesh) {
+          object.frustumCulled = false;
+          object.castShadow = true;
+          object.receiveShadow = true;
+        }
+        if (!(object instanceof T.Bone)) return;
+        const name = object.name;
+        const ctrl = makeRigControl(object, modelRootInv);
+        if (/mixamorig:?Hips/i.test(name)) bones.hips = ctrl;
+        else if (/mixamorig:?Spine_/i.test(name)) bones.spine = ctrl;
+        else if (/mixamorig:?Spine1/i.test(name)) bones.spine1 = ctrl;
+        else if (/mixamorig:?Spine2/i.test(name)) bones.spine2 = ctrl;
+        else if (/mixamorig:?Neck/i.test(name)) bones.neck = ctrl;
+        else if (/mixamorig:?Head_07/i.test(name)) bones.head = ctrl;
+        else if (/mixamorig:?LeftShoulder/i.test(name)) bones.lShoulder = ctrl;
+        else if (/mixamorig:?LeftArm/i.test(name)) bones.lArm = ctrl;
+        else if (/mixamorig:?LeftForeArm/i.test(name)) bones.lForeArm = ctrl;
+        else if (/mixamorig:?RightShoulder/i.test(name)) bones.rShoulder = ctrl;
+        else if (/mixamorig:?RightArm/i.test(name)) bones.rArm = ctrl;
+        else if (/mixamorig:?RightForeArm/i.test(name)) bones.rForeArm = ctrl;
+        else if (/mixamorig:?LeftUpLeg/i.test(name)) bones.lUpLeg = ctrl;
+        else if (/mixamorig:?LeftLeg/i.test(name)) bones.lLeg = ctrl;
+        else if (/mixamorig:?LeftFoot/i.test(name)) bones.lFoot = ctrl;
+        else if (/mixamorig:?RightUpLeg/i.test(name)) bones.rUpLeg = ctrl;
+        else if (/mixamorig:?RightLeg/i.test(name)) bones.rLeg = ctrl;
+        else if (/mixamorig:?RightFoot/i.test(name)) bones.rFoot = ctrl;
+        else {
+          const cm = name.match(/Cloak\.?(\d+)/i);
+          if (cm && !/end/i.test(name)) {
+            const num = parseInt(cm[1], 10);
+            const bucket = String(Math.floor(num / 7));
+            if (!cloakMap.has(bucket + ":" + num)) {
+              cloakMap.set(bucket + ":" + num, { num, ctrl });
+            }
+          }
+        }
+      });
+
+      const grouped = new Map<number, { num: number; ctrl: RigControl }[]>();
+      cloakMap.forEach((entry) => {
+        const g = Math.floor(entry.num / 7);
+        const list = grouped.get(g) ?? [];
+        list.push(entry);
+        grouped.set(g, list);
+      });
+      const cloakChains: RigControl[][] = Array.from(grouped.values()).map((list) =>
+        list.sort((a, b) => a.num - b.num).map((e) => e.ctrl)
+      );
+
+      throneRoom.add(mount);
+      doomRig = {
+        mount,
+        scaleFactor,
+        bones,
+        cloakChains,
+        qTmp1: new T.Quaternion(),
+        qTmp2: new T.Quaternion(),
+      };
+      renderer.shadowMap.needsUpdate = true;
+    } catch {
+      // Optional GLB fallback guard
+    }
+  }
+
+  let doomEnterTime: number | null = null;
+  let doomDwell = 0;
+  // Begin streaming Doom GLB as soon as the WebGL fortress mounts so Gate 08 is instant
+  void loadFigure();
 
   const fog = wash("#809e91", "floor");
   const ground = plane(scene, fog, 14, 11, 0, .036, 0);
@@ -309,31 +482,226 @@ export async function createLatveria(canvas: HTMLCanvasElement, sponsors: Sponso
       const index = Math.min(slots.length - 1, Math.floor(position));
       const t = position - index;
       const isFinal = index === sponsors.length;
+      if (!figureRequested) void loadFigure();
       const slot = slots[index];
-      const hold = smooth((t - .28) / .17) * (1 - smooth((t - .70) / .23));
+      const narrow = width < 680;
+      const hold = smooth((t - .28) / .17) * (1 - smooth((t - .78) / .19));
       // The two smooth terms accelerate through the threshold and ease during each reveal.
       const travelled = isFinal
-        ? 17.9 * (.70 * smooth(t / .65) + .30 * t)
-        : CHAMBER_DEPTH * (.27 * t + .49 * smooth(t / .48) + .24 * smooth((t - .68) / .32));
+        ? 17.0 * (.70 * smooth(t / .65) + .30 * t)
+        : CHAMBER_DEPTH * (.12 * t + .50 * smooth(t / .46) + .38 * smooth((t - .78) / .22));
       const cameraZ = -index * CHAMBER_DEPTH + 7 - travelled;
-      const narrow = width < 680;
       const parallax = Math.min(1, delta * .008);
       pointer.x += (aimX - pointer.x) * parallax;
       pointer.y += (aimY - pointer.y) * parallax;
-      const sway = narrow ? 0 : pointer.x * .22;
+      const sway = narrow || isFinal ? 0 : pointer.x * .22;
       const impact = Math.sin(t * 82) * smooth((t - .05) / .06) * (1 - smooth((t - .19) / .13)) * .020;
       const sideLook = isFinal ? 0 : slot.emblemX * hold;
-      camera.position.set(sway + sideLook * (narrow ? .34 : .15), 2.35 + (isFinal ? .53 * smooth(t) : 0) + impact + pointer.y * .1, cameraZ);
-      target.set(sideLook * (narrow ? .96 : .67) + sway * .35,
-        isFinal ? 2.88 + .32 * smooth(t) : 2.80,
-        cameraZ - 7.6);
+      camera.position.set(
+        sway + sideLook * (narrow ? .34 : .15),
+        isFinal ? 2.48 + .22 * smooth(t) : 2.35 + impact + pointer.y * .1,
+        cameraZ
+      );
+      target.set(
+        sideLook + sway * .35,
+        isFinal ? 2.74 : 2.80 - .18 * hold,
+        isFinal
+          ? slot.world.position.z - 15.65
+          : T.MathUtils.lerp(cameraZ - 7.6, slot.world.position.z + slot.emblemZ + .54, hold)
+      );
       camera.up.copy(Y);
       camera.lookAt(target);
       key.position.set(-2.7 + sway, 5.5, cameraZ - 1.1);
       fill.position.set(2.2, 3.95, cameraZ - 7.3);
       revealLight.position.set(isFinal ? -2.2 : slot.emblemX * .32, 6.5, slot.world.position.z - 1.5);
-      revealLight.target.position.set(isFinal ? 0 : slot.emblemX, 2.7, slot.world.position.z + (isFinal ? -15.8 : slot.emblemZ));
-      revealLight.intensity = 70 + (isFinal ? smooth(t * 2) : hold) * 69;
+      revealLight.target.position.set(isFinal ? 0.5 : slot.emblemX, 2.7, slot.world.position.z + (isFinal ? -15.65 : slot.emblemZ));
+      revealLight.intensity = 70 + (isFinal ? smooth(t * 2) : hold) * 78;
+
+      // Choreograph Victor Von Doom in the throne room: regal idle -> turn & walk off frame after ~11s
+      if (doomRig) {
+        if (isFinal && t >= 0.38) {
+          if (doomEnterTime === null) doomEnterTime = time;
+          doomDwell = Math.max(0, time - doomEnterTime);
+        } else if (!isFinal || t < 0.25) {
+          doomEnterTime = null;
+          doomDwell = 0;
+        }
+
+        const walkDelay = 11.0;
+        const turnProgress = smooth((doomDwell - walkDelay) / 1.2);
+        const walkTime = Math.max(0, doomDwell - (walkDelay + 0.65));
+        const walkBlend = smooth(walkTime / 0.6);
+        const walkDist = Math.min(7.5, walkTime * 1.15 * (0.35 + 0.65 * walkBlend));
+        const exited = walkDist >= 6.8;
+
+        const baseX = narrow ? 0 : 0.88;
+        doomRig.mount.visible = !exited;
+        doomRig.mount.position.set(baseX + walkDist, 0.66, -15.3);
+        doomRig.mount.rotation.set(0, turnProgress * (Math.PI * 0.48), 0);
+
+        if (!exited) {
+          const { bones, cloakChains, qTmp1, qTmp2 } = doomRig;
+          const breath = Math.sin(time * 1.65);
+          const glance = Math.sin(time * 0.7) * 0.08 * (1 - turnProgress);
+          const turnHeadLead = (smooth((doomDwell - (walkDelay - 0.35)) / 0.7) - turnProgress) * 0.55;
+
+          const phase = walkTime * 3.8;
+          const stride = Math.sin(phase);
+          const cosPhase = Math.cos(phase);
+
+          if (bones.hips) {
+            bones.hips.bone.position.set(
+              bones.hips.bindPos.x,
+              bones.hips.bindPos.y + Math.abs(cosPhase) * 0.06 * walkBlend + breath * 0.015 * (1 - walkBlend),
+              bones.hips.bindPos.z
+            );
+            applyBoneEuler(
+              bones.hips,
+              0,
+              stride * 0.065 * walkBlend,
+              cosPhase * 0.03 * walkBlend,
+              qTmp1,
+              qTmp2
+            );
+          }
+
+          applyBoneEuler(
+            bones.spine,
+            0.05 * walkBlend + breath * 0.018,
+            -stride * 0.04 * walkBlend,
+            0,
+            qTmp1,
+            qTmp2
+          );
+          applyBoneEuler(
+            bones.spine1,
+            0.03 * walkBlend + breath * 0.024,
+            -stride * 0.04 * walkBlend,
+            0,
+            qTmp1,
+            qTmp2
+          );
+          applyBoneEuler(
+            bones.spine2,
+            breath * 0.025,
+            -stride * 0.05 * walkBlend,
+            0,
+            qTmp1,
+            qTmp2
+          );
+          applyBoneEuler(
+            bones.neck,
+            -breath * 0.015,
+            glance * 0.45 + turnHeadLead * 0.45,
+            0,
+            qTmp1,
+            qTmp2
+          );
+          applyBoneEuler(
+            bones.head,
+            breath * 0.012,
+            glance * 0.65 + turnHeadLead * 0.65,
+            0,
+            qTmp1,
+            qTmp2
+          );
+
+          // Relax arms smoothly into stride when walking
+          applyBoneEuler(
+            bones.lArm,
+            (0.28 * stride * walkBlend) + breath * 0.02,
+            0,
+            -0.08 * walkBlend,
+            qTmp1,
+            qTmp2
+          );
+          applyBoneEuler(
+            bones.rArm,
+            (-0.28 * stride * walkBlend) + breath * 0.02,
+            0,
+            0.08 * walkBlend,
+            qTmp1,
+            qTmp2
+          );
+          applyBoneEuler(
+            bones.lForeArm,
+            (-0.18 + 0.14 * Math.max(0, stride)) * walkBlend,
+            0,
+            0,
+            qTmp1,
+            qTmp2
+          );
+          applyBoneEuler(
+            bones.rForeArm,
+            (-0.22 + 0.14 * Math.max(0, -stride)) * walkBlend,
+            0,
+            0,
+            qTmp1,
+            qTmp2
+          );
+
+          // Legs: alternating swing + knee flexion clearance + ankle strike
+          applyBoneEuler(
+            bones.lUpLeg,
+            (-0.44 * stride - 0.06) * walkBlend,
+            0,
+            0,
+            qTmp1,
+            qTmp2
+          );
+          applyBoneEuler(
+            bones.rUpLeg,
+            (0.44 * stride + 0.06) * walkBlend,
+            0,
+            0,
+            qTmp1,
+            qTmp2
+          );
+          applyBoneEuler(
+            bones.lLeg,
+            Math.max(0, cosPhase) * 0.54 * walkBlend,
+            0,
+            0,
+            qTmp1,
+            qTmp2
+          );
+          applyBoneEuler(
+            bones.rLeg,
+            Math.max(0, -cosPhase) * 0.54 * walkBlend,
+            0,
+            0,
+            qTmp1,
+            qTmp2
+          );
+          applyBoneEuler(
+            bones.lFoot,
+            stride * 0.18 * walkBlend,
+            0,
+            0,
+            qTmp1,
+            qTmp2
+          );
+          applyBoneEuler(
+            bones.rFoot,
+            -stride * 0.18 * walkBlend,
+            0,
+            0,
+            qTmp1,
+            qTmp2
+          );
+
+          // Billowing royal cloak ripple (amplifies when turning & striding offstage)
+          const cloakFlow = 1 + walkBlend * 1.4;
+          for (let c = 0; c < cloakChains.length; c++) {
+            const chain = cloakChains[c];
+            for (let b = 0; b < chain.length; b++) {
+              const wave = Math.sin(time * 2.4 - b * 0.7 + c * 1.1) * 0.032 * cloakFlow;
+              const trailLift = -0.045 * walkBlend * (b + 1) * 0.35;
+              applyBoneEuler(chain[b], wave + trailLift, 0, wave * 0.4, qTmp1, qTmp2);
+            }
+          }
+        }
+      }
 
       slots.forEach((room, roomIndex) => {
         room.world.visible = roomIndex >= index - 1 && roomIndex <= index + 1;
@@ -350,8 +718,12 @@ export async function createLatveria(canvas: HTMLCanvasElement, sponsors: Sponso
         room.spill.uniforms.amount.value = .055 + leak * .29;
         room.contact.uniforms.amount.value = .54 * (1 - open * .73);
         const revealed = roomIndex === sponsors.length ? smooth((local - .27) / .37) : smooth((local - .20) / .23);
-        room.logo.material.opacity = room.logo.material.map ? revealed : 0;
-        room.frieze.uniforms.amount.value = revealed * (roomIndex === sponsors.length ? .42 : .14);
+        const emblem = revealed * (1 - smooth((local - .79) / .15));
+        const scale = (.88 + .12 * revealed) * (narrow ? Math.min(1, camera.aspect * 1.82) : 1);
+        room.logo.scale.set(room.logoSize.x * scale, room.logoSize.y * scale, 1);
+        room.logo.material.opacity = room.logo.material.map ? emblem : 0;
+        room.cone.uniforms.amount.value = roomIndex === sponsors.length ? 0 : emblem * .095;
+        room.frieze.uniforms.amount.value = revealed * (roomIndex === sponsors.length ? .42 : .32 + .08 * Math.sin(Math.PI * revealed));
       });
       ground.position.z = cameraZ - 5.7 - Math.sin(time * .23) * .75;
       fog.uniforms.amount.value = (isFinal ? .24 : .13) * (1 - .57 * smooth((t - .25) / .38));
@@ -370,7 +742,7 @@ export async function createLatveria(canvas: HTMLCanvasElement, sponsors: Sponso
         }
         samples = elapsed = 0;
       }
-      return { index, local: t, legibility: isFinal ? smooth((t - .53) / .28) : hold };
+      return { legibility: isFinal ? hingeProgress(t - .53, .25) : 0 };
     },
     dispose() {
       dispose(scene);
