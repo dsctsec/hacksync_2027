@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   allowedDevOrigins: [
+    "127.0.0.1",
     "unantagonizable-janeth-genteelly.ngrok-free.dev",
     "*.ngrok-free.dev",
     "*.ngrok.app",
