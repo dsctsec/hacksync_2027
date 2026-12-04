@@ -25,7 +25,7 @@ export default function TVATimeline({ milestones }: { milestones: Milestone[] })
   const progressBar = useRef<HTMLDivElement>(null);
   const labels = useRef<Array<HTMLLIElement | null>>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "archive">("loading");
-  const [cinematic, setCinematic] = useState(false);
+
   const count = milestones.length;
 
   useEffect(() => {
@@ -43,6 +43,7 @@ export default function TVATimeline({ milestones }: { milestones: Milestone[] })
     let visible = false;
     let requested = false;
     let frameId = 0;
+    let loadTimeout: ReturnType<typeof setTimeout> | undefined;
     let width = surface.clientWidth || window.innerWidth;
     let height = surface.clientHeight || window.innerHeight;
     let lastPaint = -Infinity;
@@ -61,8 +62,8 @@ export default function TVATimeline({ milestones }: { milestones: Milestone[] })
 
     function tick(now: number) {
       frameId = 0;
-      if (!visible || !scene || document.hidden || (motion.matches && !cinematic)) return;
-      requestFrame();
+      if (!visible || !scene || document.hidden) return;
+      if (!motion.matches) requestFrame();
       if (!width || !height) return;
       if (width < 640 && now - lastPaint < 24) return;
       lastPaint = now;
@@ -135,24 +136,12 @@ export default function TVATimeline({ milestones }: { milestones: Milestone[] })
     }
 
     function requestFrame() {
-      if (!frameId && visible && scene && !document.hidden && !(motion.matches && !cinematic)) {
+      if (!frameId && visible && scene && !document.hidden) {
         frameId = requestAnimationFrame(tick);
       }
     }
 
     function syncMotion() {
-      if (motion.matches && !cinematic) {
-        approach?.scrollTrigger?.kill();
-        approach?.kill();
-        approach = undefined;
-        scrub?.scrollTrigger?.kill();
-        scrub?.kill();
-        scrub = undefined;
-        setBgOcclusion(false);
-        setStatus("archive");
-        return;
-      }
-
       if (!approach) {
         gsap.set(monitor, { scale: 0.96, opacity: 0.6, transformOrigin: "center center" });
         approach = gsap.fromTo(
@@ -193,7 +182,8 @@ export default function TVATimeline({ milestones }: { milestones: Milestone[] })
               pin: frame,
               pinSpacing: true,
               anticipatePin: 1,
-              scrub: 0.35,
+              scrub: motion.matches ? true : 0.35,
+              onUpdate: requestFrame,
               invalidateOnRefresh: true,
               onToggle: (self) => setBgOcclusion(self.isActive),
             },
@@ -204,6 +194,7 @@ export default function TVATimeline({ milestones }: { milestones: Milestone[] })
       setStatus(scene ? "ready" : "loading");
       requestFrame();
       requestAnimationFrame(() => {
+        if (abort.signal.aborted) return;
         ScrollTrigger.sort();
         ScrollTrigger.refresh();
       });
@@ -230,23 +221,27 @@ export default function TVATimeline({ milestones }: { milestones: Milestone[] })
     resize.observe(surface);
 
     function load() {
-      if ((motion.matches && !cinematic) || requested || abort.signal.aborted) return;
+      if (requested || abort.signal.aborted) return;
       requested = true;
       prefetch.disconnect();
+      loadTimeout = setTimeout(() => contextLost(), 8000);
       import("./TVATimelineScene")
         .then(({ createTimelineScene }) => createTimelineScene(surface, count, abort.signal))
         .then((loaded) => {
+          clearTimeout(loadTimeout);
           if (abort.signal.aborted) {
             loaded.dispose();
             return;
           }
           scene = loaded;
           if (width && height) scene.resize(width, height);
-          if (!(motion.matches && !cinematic)) setStatus("ready");
+          setStatus("ready");
           requestFrame();
         })
-        .catch(() => {
-          if (!abort.signal.aborted) contextLost();
+        .catch((error: unknown) => {
+          if (abort.signal.aborted) return;
+          console.warn("TVA scene unavailable", error);
+          contextLost();
         });
     }
 
@@ -260,11 +255,12 @@ export default function TVATimeline({ milestones }: { milestones: Milestone[] })
     function motionChanged() {
       if (abort.signal.aborted) return;
       syncMotion();
-      if (!(motion.matches && !cinematic) && !scene) prefetch.observe(frame);
+      if (!scene) prefetch.observe(frame);
     }
 
     function contextLost(event?: Event) {
       event?.preventDefault();
+      clearTimeout(loadTimeout);
       abort.abort();
       approach?.scrollTrigger?.kill();
       approach?.kill();
@@ -285,6 +281,7 @@ export default function TVATimeline({ milestones }: { milestones: Milestone[] })
     motionChanged();
 
     return () => {
+      clearTimeout(loadTimeout);
       abort.abort();
       approach?.scrollTrigger?.kill();
       approach?.kill();
@@ -300,10 +297,10 @@ export default function TVATimeline({ milestones }: { milestones: Milestone[] })
       cancelAnimationFrame(frameId);
       scene?.dispose();
     };
-  }, [count, cinematic]);
+  }, [count]);
 
   const archive = (
-    <ol className="tva-archive-list" data-cinematic={cinematic} data-status={status}>
+    <ol className="tva-archive-list" data-status={status}>
       {milestones.map((item) => (
         <li key={`${item.day}-${item.time}-${item.title}`}>
           <p>{item.day} / {item.date} / {item.time}</p>
@@ -316,9 +313,10 @@ export default function TVATimeline({ milestones }: { milestones: Milestone[] })
 
   return (
     <>
-      <div ref={track} className="tva-journey" data-cinematic={cinematic} data-status={status}>
+      <div ref={track} className="tva-journey" data-status={status}>
         <div ref={station} className="tva-station">
           <div ref={display} className="tva-display">
+            <div className="tva-loading-image" aria-hidden="true" />
             <canvas ref={canvas} aria-hidden="true" />
             <div className="tva-crt-vignette" aria-hidden="true" />
             <div className="tva-scanlines" aria-hidden="true" />
@@ -354,10 +352,6 @@ export default function TVATimeline({ milestones }: { milestones: Milestone[] })
             </ol>
           </div>
         </div>
-      </div>
-      <div className="tva-motion-choice" data-cinematic={cinematic}>
-        <p>Your device requests reduced motion. Play the cinematic version to view the interactive timeline screen.</p>
-        <button type="button" onClick={() => setCinematic(true)}>Play cinematic timeline</button>
       </div>
       {archive}
       <noscript><style>{`.tva-journey{display:none!important}.tva-archive-list{display:grid!important}`}</style></noscript>

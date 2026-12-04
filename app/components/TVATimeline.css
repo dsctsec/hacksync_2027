@@ -59,6 +59,16 @@
   will-change: transform, opacity;
 }
 
+.tva-loading-image {
+  position: absolute;
+  inset: 0;
+  background: #080a09 url("/3d_models/tva-monitor-preview.jpg") center / min(78%, 840px) auto no-repeat;
+}
+
+.tva-journey[data-status="ready"] .tva-loading-image {
+  display: none;
+}
+
 .tva-display canvas {
   display: block;
   width: 100%;
@@ -149,8 +159,18 @@
   font: 0.78rem/1.35 var(--font-sans);
 }
 
-.tva-journey[data-status="archive"] {
+.tva-journey[data-status="archive"] .tva-station {
+  height: min(56svh, 480px);
+  min-height: 320px;
+}
+
+.tva-journey[data-status="archive"] :is(.tva-scanlines, .tva-crt-vignette, .tva-cue, .tva-labels, canvas) {
   display: none;
+}
+
+.tva-journey[data-status="archive"] .tva-display {
+  opacity: 1 !important;
+  transform: none !important;
 }
 
 .tva-archive-list {
@@ -191,15 +211,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .tva-journey:not([data-cinematic="true"]) {
-    display: none;
-  }
-  .tva-archive-list:not([data-cinematic="true"]) {
-    display: grid;
-  }
-}
-
 .tva-cue {
   position: absolute;
   margin: 0;
@@ -232,32 +243,3 @@
   transform-origin: left;
 }
 
-.tva-motion-choice {
-  display: none;
-  max-width: 600px;
-  margin: 24px auto;
-  padding: 96px 16px 0;
-  color: var(--muted);
-  font: 0.9rem/1.5 var(--font-sans);
-}
-
-.tva-motion-choice button {
-  display: block;
-  margin-top: 12px;
-  padding: 12px 18px;
-  color: var(--ink);
-  background: var(--amber);
-  font: 600 0.85rem var(--font-mono);
-  cursor: pointer;
-}
-
-.tva-motion-choice button:focus-visible {
-  outline: 2px solid white;
-  outline-offset: 4px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tva-motion-choice:not([data-cinematic="true"]) {
-    display: block;
-  }
-}

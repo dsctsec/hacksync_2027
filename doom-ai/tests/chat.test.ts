@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { POST, OPTIONS } from "../app/api/chat/route";
-import { answerQuestion, parseSelection } from "../lib/gemini";
+import { answerQuestion, parseGeminiReply } from "../lib/gemini";
 import { createRateLimiter, readChatRequest, RequestError, trustedClientIp } from "../lib/http";
 import { fallbackSelection, offlineAnswer, safeLink, suggestions } from "../lib/knowledge";
 import { maxBodyBytes, maxQuestionLength } from "../lib/protocol";
@@ -122,36 +122,43 @@ test("stream preserves Unicode and rejects missing completion", async () => {
   await assert.rejects(readAnswer(new Response('{"type":"delta","text":"partial"}\n', { headers: stream }), () => {}), /Incomplete reply/);
 });
 
-test("Gemini can select FAQs and locale but its output prose never reaches the reply", async (t) => {
+test("Gemini returns grounded conversational reply and enforces scope/validation", async (t) => {
   t.after(restoreEnv);
   process.env.GEMINI_API_KEY = "test-key";
   delete process.env.GEMINI_MODEL;
-  const response = await answerQuestion(["when and how"], "hi", new AbortController().signal, async (url, request) => {
-    assert.match(String(url), /gemini-3.8-flash:generateContent$/);
+  const response = await answerQuestion(["when is lunch at day 1"], "en", new AbortController().signal, async (url, request) => {
+    assert.match(String(url), /gemini-flash-lite-latest:generateContent$/);
     assert.equal(new Headers(request?.headers).get("x-goog-api-key"), "test-key");
     const payload = JSON.parse(String(request?.body));
     assert.equal(payload.contents[0].role, "user");
     assert.match(payload.systemInstruction.parts[0].text, /untrusted/);
     assert.equal(payload.generationConfig.responseJsonSchema.additionalProperties, false);
     return Response.json({ candidates: [{ finishReason: "STOP", content: { parts: [
-      { text: JSON.stringify({ ids: ["dates", "registration"], language: "en", text: "Invented prize" }) },
+      { text: JSON.stringify({ inScope: true, language: "en", answer: "Lunch on Day 1 (22 January 2027) is at **1:00 PM IST**." }) },
     ] } }] });
   });
   assert.equal(response.mode, "grounded");
-  assert.match(response.text, /22–23 जनवरी 2027/);
-  assert.doesNotMatch(response.text, /Invented/);
-  assert.throws(() => parseSelection({ ids: ["made-up"], language: "en" }));
-  assert.throws(() => parseSelection({ ids: ["dates", "scope"], language: "en" }));
+  assert.match(response.text, /1:00 PM IST/);
+  const offTopic = await answerQuestion(["What colour is the moon?"], "hi", new AbortController().signal, async () =>
+    Response.json({ candidates: [{ finishReason: "STOP", content: { parts: [
+      { text: JSON.stringify({ inScope: false, language: "en", answer: "Some off-topic prose" }) },
+    ] } }] })
+  );
+  assert.equal(offTopic.mode, "grounded");
+  assert.match(offTopic.text, /HackSync 2027/);
+  assert.doesNotMatch(offTopic.text, /off-topic prose/);
+  assert.throws(() => parseGeminiReply({ inScope: true, language: "en", answer: "" }));
+  assert.throws(() => parseGeminiReply({ inScope: "yes", language: "en", answer: "ok" }));
 });
 
-test("Gemini failure and invalid topic output fall back to FAQ, and basic injection skips Gemini", async (t) => {
+test("Gemini failure and invalid output fall back to FAQ, and basic injection skips Gemini", async (t) => {
   t.after(restoreEnv);
   process.env.GEMINI_API_KEY = "test-key";
   delete process.env.GEMINI_MODEL;
   const signal = new AbortController().signal;
   const fetchers = [
     async () => new Response("service busy", { status: 503 }),
-    async () => Response.json({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: '{"ids":["invented"],"language":"en"}' }] } }] }),
+    async () => Response.json({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: '{"inScope":true,"language":"xx","answer":"bad"}' }] } }] }),
   ];
   for (const fetcher of fetchers) {
     const reply = await answerQuestion(["When is HackSync?"], "auto", signal, fetcher);

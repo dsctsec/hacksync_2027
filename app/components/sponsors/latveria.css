@@ -1,0 +1,154 @@
+.latveria {
+  --gate-paper: #f0eee6;
+  --gate-metal: #bdac88;
+  --gate-green: #a8c58b;
+  --gate-ink: #0b110e;
+  color: var(--gate-paper);
+  background: var(--gate-ink);
+  isolation: isolate;
+  scroll-margin-top: 0;
+}
+.latveria-stage {
+  --latveria-progress: 0;
+  --latveria-reveal: 0;
+  --latveria-intro: 1;
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.latveria-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  box-shadow: inset 0 0 11rem #070a08cc;
+}
+.latveria-poster, .latveria-canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  z-index: -2;
+}
+.latveria-poster {
+  background: #101b13;
+  perspective: 1100px;
+  display: grid;
+  place-items: center;
+}
+.latveria-poster img { width: min(26vw, 15rem); max-height: 22svh; object-fit: contain; }
+.latveria-relief-door { position: absolute; inset: 0; perspective: 1100px; transform: scale(var(--gate-approach, .29)); }
+.latveria-relief-door[data-near="true"] { z-index: 2; transform: scale(var(--gate-pass, 1)); }
+.latveria-poster img { opacity: var(--latveria-reveal); z-index: 1; filter: drop-shadow(0 3px 6px #090d0b); }
+.latveria-leaf {
+  position: absolute; inset: 0 auto 0 0; width: 50%; backface-visibility: hidden;
+  background: url("/sponsors/latveria/fortress-preview.jpg") left center / 200% 100% no-repeat;
+  transform-origin: left center;
+}
+.latveria-leaf.right { left: 50%; background-position: right center; transform-origin: right center; }
+[data-near="true"] .latveria-leaf.left { transform: rotateY(var(--gate-left, 0deg)); }
+[data-near="true"] .latveria-leaf.right { transform: rotateY(var(--gate-right, 0deg)); }
+.latveria-leaf svg { position: absolute; inset: 14% 2% 4% auto; width: 69%; height: 82%; opacity: .75; }
+.latveria-leaf.right svg { left: 2%; transform: scaleX(-1); }
+.latveria-doom-viewer { position: absolute; inset: 10% 14% 5% 26%; pointer-events: none; opacity: var(--doom-reveal, 0); }
+.latveria-doom-viewer iframe { width: 100%; height: 100%; border: 0; }
+.latveria-model-credit { display: inline-block; margin-bottom: .65rem; color: var(--gate-metal); font: 500 .72rem/1.3 var(--font-mono); }
+@media (max-width: 767px) {
+  .latveria-doom-viewer { inset: 11% 0 33%; }
+}
+.latveria[data-mode="relief"] .latveria-canvas { visibility: hidden; }
+.latveria[data-mode="live"] .latveria-poster { visibility: hidden; }
+.latveria-heading, .latveria-partner, .latveria-call-scene {
+  position: absolute;
+  inset: auto auto clamp(3rem, 10svh, 8rem) clamp(1.45rem, 6vw, 7rem);
+  pointer-events: none;
+  text-shadow: 0 .15rem .55rem #060805, 0 .08rem .18rem #060805;
+}
+.latveria-heading { opacity: var(--latveria-intro); }
+.latveria-heading > p, .latveria-partner > p, .latveria-hud {
+  color: var(--gate-metal);
+  font: 600 .78rem/1.45 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: .10em;
+}
+.latveria-heading h2, .latveria-partner h3, .latveria-call h3 {
+  font: 900 clamp(3.65rem, 8.5vw, 9rem)/.81 var(--font-display);
+  letter-spacing: -.02em;
+  text-transform: uppercase;
+}
+.latveria-heading h2 { margin: .5rem 0 1.3rem; }
+.latveria-heading .latveria-scroll-cue { color: var(--gate-paper); }
+.latveria-scroll-cue span { margin-left: .45rem; color: var(--gate-green); }
+.latveria-hud {
+  position: absolute;
+  inset: clamp(82px, 11svh, 112px) clamp(1.45rem, 6vw, 7rem) auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-shadow: 0 1px 5px #050805;
+}
+.latveria-tracker { display: flex; gap: .5ch; }
+.latveria-tracker i { font-style: normal; }
+.latveria button { cursor: pointer; }
+.latveria-hud button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: .25rem .7rem;
+  background: #0b110ee8;
+  border: 1px solid #bdac8863;
+  color: var(--gate-paper);
+}
+.latveria-hud button:hover,
+.latveria a:hover,
+.latveria-contact button:hover { color: var(--gate-green); }
+.latveria :focus-visible { outline: 2px solid var(--gate-green); outline-offset: 4px; }
+.latveria-partner { opacity: var(--latveria-reveal); max-width: min(46vw, 32rem); }
+.latveria-partner-right { left: auto; right: clamp(1.45rem, 6vw, 7rem); text-align: right; }
+.latveria-partner h3 { font-size: clamp(2.3rem, 5.9vw, 6.6rem); margin: .42rem 0 .6rem; overflow-wrap: normal; }
+.latveria-partner h3[data-long-name="true"] { font-size: clamp(2.1rem, 4.7vw, 5.25rem); }
+.latveria-partner p:last-child { color: var(--gate-green); }
+.latveria-call-scene {
+  opacity: var(--latveria-reveal);
+  max-width: min(34vw, 29rem);
+  transform: translateY(calc((1 - var(--latveria-reveal)) * 1rem));
+}
+.latveria-call-scene a { pointer-events: auto; }
+.latveria-call h3 { font-size: clamp(2.2rem, 4.6vw, 5.4rem); }
+.latveria-call p { margin: .9rem 0 1.4rem; color: #d9dbd1; font-family: var(--font-sans); }
+.latveria-progress { position: absolute; inset: auto 0 0; height: 2px; background: #bdac8832; }
+.latveria-progress span { display: block; height: 100%; background: var(--gate-metal); transform: scaleX(var(--latveria-progress)); transform-origin: left; }
+.latveria-ledger { padding: clamp(2.6rem, 6vw, 6rem) clamp(1.45rem, 8vw, 8rem); max-width: 96rem; margin: auto; scroll-margin-top: 6rem; }
+.latveria-ledger > h3 { font: 700 clamp(1.7rem, 3.1vw, 3rem)/1 var(--font-display); text-transform: uppercase; margin-bottom: 1.25rem; }
+.latveria-ledger ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: clamp(1rem, 5vw, 5rem); margin-bottom: 3rem; }
+.latveria-ledger li { border-top: 1px solid #bdac8845; }
+.latveria-ledger li a { display: grid; grid-template-columns: 3.25rem 1fr auto; align-items: center; gap: 1rem; min-height: 5.4rem; }
+.latveria-mark { display: grid; place-items: center; width: 52px; height: 52px; color: var(--gate-metal); font-family: var(--font-mono); }
+.latveria-mark[data-light="true"] { background: #c9c2a9; padding: .32rem; }
+.latveria-mark img { width: 100%; height: 100%; object-fit: contain; }
+.latveria-ledger strong { display: block; font: 700 1.4rem/1.1 var(--font-display); }
+.latveria-ledger small { color: var(--gate-metal); font: 500 .74rem/1.3 var(--font-mono); }
+.latveria-contact { display: flex; align-items: center; gap: 1rem 1.25rem; flex-wrap: wrap; }
+.latveria-cta, .latveria-contact button {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 44px;
+  font: 700 .78rem/1.2 var(--font-mono);
+}
+.latveria-cta { padding: .7rem .95rem; background: var(--gate-paper); color: var(--gate-ink); text-transform: uppercase; text-shadow: none; }
+.latveria .latveria-cta:hover { color: var(--gate-ink); background: var(--gate-green); }
+.latveria-contact button { color: var(--gate-metal); }
+@media (max-width: 767px) {
+  .latveria-heading h2 { font-size: clamp(3.6rem, 12vw, 7rem); }
+  .latveria-ledger ul { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 767px) {
+  .latveria-stage { min-height: 0; }
+  .latveria-call-scene, .latveria-partner { max-width: 85vw; }
+}
