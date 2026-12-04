@@ -12,9 +12,6 @@ import "./sponsors/latveria.css";
 
 const mail = `mailto:${SPONSOR_CONTACT_EMAIL}`;
 const gates = SPONSORS.length + 1;
-const doomId = "ab4b9003adec4dfc86831a1b36d0100f";
-const doomPage = `https://sketchfab.com/3d-models/doctor-doom-${doomId}`;
-
 
 export default function SponsorsSection() {
   const root = useRef<HTMLElement>(null);
@@ -25,7 +22,6 @@ export default function SponsorsSection() {
   const ledger = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<"relief" | "live">("relief");
   const captions = useRef<Array<HTMLDivElement | null>>([]);
-  const [loadViewer, setLoadViewer] = useState(false);
   const [copied, setCopied] = useState(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -49,16 +45,6 @@ export default function SponsorsSection() {
     const progress = { value: 0 };
     let failed = false;
 
-
-    let viewerActive = false;
-    function updateViewer() {
-      const active = visible && progress.value * gates >= gates - 1.75;
-      if (active !== viewerActive) {
-        viewerActive = active;
-        setLoadViewer(active);
-      }
-    }
-
     function resize() {
       scene?.resize(stage.clientWidth, stage.clientHeight);
     }
@@ -70,8 +56,14 @@ export default function SponsorsSection() {
       const positionInGates = progress.value * gates;
       const index = Math.min(gates - 1, Math.floor(positionInGates));
       const local = positionInGates - index;
-      const legibility = scene?.render(progress.value, now / 1000, dt, aimX, aimY).legibility ??
-        hingeProgress(local - .27, .18) * (index === gates - 1 ? 1 : 1 - hingeProgress(local - .70, .21));
+      scene?.render(progress.value, now / 1000, dt, aimX, aimY);
+      const exit = 1 - hingeProgress(local - .79, .15);
+      const logo = hingeProgress(local - .19, .19) * exit;
+      const name = hingeProgress(local - .30, .14) * exit;
+      const details = hingeProgress(local - .38, .12) * exit;
+      const legibility = index === gates - 1 ? hingeProgress(local - .53, .25) : name;
+      stage.style.setProperty("--logo-reveal", String(logo));
+      stage.style.setProperty("--tier-reveal", String(details));
       if (!scene) {
         const design = gateDesign(index, index === gates - 1);
         const lead = hingeProgress(local, design.duration);
@@ -81,9 +73,8 @@ export default function SponsorsSection() {
         stage.style.setProperty("--gate-approach", String(.29 + .71 * hingeProgress(local - .53, .47)));
         stage.style.setProperty("--gate-pass", String(1 + lead * .75));
       }
-      updateViewer();
       stage.style.setProperty("--doom-reveal", String(index === gates - 1 ? hingeProgress(local - .28, .27) : 0));
-      const reading = index === SPONSORS.length ? (local > .54 ? index : -2) : local > .27 && local < .91 ? index : -2;
+      const reading = index === SPONSORS.length ? (local > .54 ? index : -2) : local > .29 && local < .95 ? index : -2;
       const position = progress.value < .028 ? -1 : reading;
       if (position !== lastBeat) {
         const outgoing = captions.current[lastBeat];
@@ -127,7 +118,7 @@ export default function SponsorsSection() {
       requestFrame();
     }
     async function load() {
-      if (!nearby || media.matches || failed || controller) return;
+      if (!nearby || failed || controller) return;
       const request = new AbortController();
       controller = request;
 
@@ -147,13 +138,10 @@ export default function SponsorsSection() {
       }
     }
     function onPreference() {
-      if (media.matches) {
-        teardown();
-        setMode("relief");
-        requestFrame();
-      } else void load();
+      if (!scene && !failed) void load();
     }
     function point(event: PointerEvent) {
+      if (media.matches) return;
       const rect = stage.getBoundingClientRect();
       aimX = ((event.clientX - rect.left) / rect.width - .5) * 2;
       aimY = (.5 - (event.clientY - rect.top) / rect.height) * 2;
@@ -176,7 +164,6 @@ export default function SponsorsSection() {
     prefetch.observe(section);
     const visibility = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      updateViewer();
       if (visible) requestFrame();
       else frameTime = 0;
     }, { rootMargin: "48px" });
@@ -225,7 +212,7 @@ export default function SponsorsSection() {
         <div className="latveria-poster" aria-hidden="true">
           {SPONSORS.map((partner, i) => (
             // eslint-disable-next-line @next/next/no-img-element
-            <img hidden key={partner.id} data-chamber={i + 1} src={`${ASSETS}/${MARKS[partner.id]}`} alt="" />
+            <img hidden key={partner.id} data-chamber={i + 1} data-light={partner.id === "ethindia"} src={`${ASSETS}/${MARKS[partner.id]}`} alt="" />
           ))}
           {Array.from({ length: gates }, (_, i) => {
             const design = gateDesign(i, i === gates - 1);
@@ -239,11 +226,6 @@ export default function SponsorsSection() {
           })}
         </div>
         <canvas className="latveria-canvas" ref={surface} aria-hidden="true" />
-        {loadViewer && <div className="latveria-doom-viewer" aria-hidden="true">
-          <iframe title="Doctor Doom by patromes" tabIndex={-1}
-            src={`https://sketchfab.com/models/${doomId}/embed?autostart=1&transparent=1&ui_controls=0&ui_infos=0&ui_stop=0`}
-            allow="autoplay; fullscreen; xr-spatial-tracking" allowFullScreen />
-        </div>}
         <div className="latveria-heading">
           <p>HackSync 2027 · Previous &amp; current partners</p>
           <h2 id="latveria-title">The Gates<br />of Latveria</h2>
@@ -255,14 +237,13 @@ export default function SponsorsSection() {
         </div>
         {SPONSORS.map((partner, index) => <div key={partner.id} hidden
           ref={(element) => { captions.current[index] = element; }}
-          className={`latveria-partner ${index % 2 ? "latveria-partner-right" : ""}`}>
+          className="latveria-partner">
           <p>{partner.tier}</p>
           <h3 data-long-name={partner.name.length > 13}>{partner.name}</h3>
           <p>{partner.category}</p>
         </div>)}
         <div className="latveria-call latveria-call-scene" hidden
           ref={(element) => { captions.current[SPONSORS.length] = element; }}>
-          <a className="latveria-model-credit" href={doomPage} target="_blank" rel="noopener noreferrer">Doctor Doom by patromes · Sketchfab ↗</a>
           <h3>Every empire is built upon an alliance.</h3>
           <p>Power the next generation of builders.</p>
           <a className="latveria-cta" href={mail}>Join the Alliance <ArrowUpRight size={17} aria-hidden="true" /></a>
