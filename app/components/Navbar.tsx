@@ -1,8 +1,15 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { Menu, X, ArrowUpRight, Film } from "lucide-react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { ArrowUpRight } from "lucide-react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLenis } from "./SmoothScroll";
+import "./Navbar.css";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 const NAV_LINKS = [
   { name: "Home", href: "#home" },
@@ -17,28 +24,50 @@ const NAV_LINKS = [
 
 export default function Navbar() {
   const [activeSection, setActiveSection] = useState("home");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const clickAudioRef = useRef<HTMLAudioElement | null>(null);
+  const backdropRef = useRef<HTMLDivElement | null>(null);
+  const menuPanelRef = useRef<HTMLElement | null>(null);
+  const menuTlRef = useRef<gsap.core.Timeline | null>(null);
+  const hasInitializedRef = useRef(false);
   const lenis = useLenis();
+
+  useEffect(() => {
+    const audio = new Audio("/click.mp3");
+    audio.preload = "auto";
+    audio.volume = 0.3;
+    clickAudioRef.current = audio;
+
+    return () => {
+      audio.pause();
+      clickAudioRef.current = null;
+    };
+  }, []);
+
+  const playTick = useCallback(() => {
+    const audio = clickAudioRef.current;
+    if (!audio) return;
+    audio.currentTime = 0;
+    audio.play().catch(() => {});
+  }, []);
 
   const handleAnchorClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
       if (!href.startsWith("#")) return;
       const target = document.getElementById(href.substring(1));
       if (!target) return;
-      setMobileMenuOpen(false);
+      playTick();
+      setMenuOpen(false);
       if (lenis.scrollTo(target, { duration: 1.2 })) {
         e.preventDefault();
       }
     },
-    [lenis]
+    [lenis, playTick]
   );
 
+  // Sync active section with live bounding rects (handles pinned ScrollTriggers & resizes)
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 40);
-
-      // Track active section using live bounding rect so pinned spacers are respected
       const sections = NAV_LINKS.map((link) => link.href.substring(1));
       const threshold = 250;
 
@@ -51,159 +80,320 @@ export default function Navbar() {
       }
     };
 
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("resize", handleScroll, { passive: true });
+    ScrollTrigger.addEventListener("refresh", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+      ScrollTrigger.removeEventListener("refresh", handleScroll);
+    };
   }, []);
 
-  const handlePlayIntro = () => {
-    setMobileMenuOpen(false);
-    window.dispatchEvent(new CustomEvent("hacksync-play-intro"));
+  // Close menu cleanly on Escape key
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
+
+  // GSAP sequential stagger cascade animation for Bento menu tiles
+  useEffect(() => {
+    const backdrop = backdropRef.current;
+    const panel = menuPanelRef.current;
+    if (!backdrop || !panel) return;
+
+    const tiles = panel.querySelectorAll<HTMLElement>("[data-bp-tile]");
+
+    if (!hasInitializedRef.current) {
+      hasInitializedRef.current = true;
+      gsap.set([backdrop, panel], { autoAlpha: 0 });
+      gsap.set(tiles, {
+        opacity: 0,
+        y: 16,
+        scale: 0.82,
+        transformPerspective: 800,
+        transformOrigin: "center center",
+      });
+      return;
+    }
+
+    menuTlRef.current?.kill();
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (prefersReducedMotion) {
+      gsap.set([backdrop, panel], { autoAlpha: menuOpen ? 1 : 0 });
+      gsap.set(tiles, { opacity: menuOpen ? 1 : 0, y: 0, scale: 1 });
+      return;
+    }
+
+    const tl = gsap.timeline();
+    menuTlRef.current = tl;
+
+    if (menuOpen) {
+      gsap.set(panel, { autoAlpha: 1 });
+      tl.to(backdrop, { autoAlpha: 1, duration: 0.24, ease: "power2.out" }, 0);
+      tl.fromTo(
+        tiles,
+        {
+          opacity: 0,
+          y: 16,
+          scale: 0.82,
+          transformPerspective: 800,
+          transformOrigin: "center center",
+        },
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          duration: 0.34,
+          stagger: 0.08,
+          ease: "back.out(1.7)",
+          clearProps: "transform",
+        },
+        0.02
+      );
+    } else {
+      tl.to(tiles, {
+        opacity: 0,
+        y: 10,
+        scale: 0.88,
+        transformOrigin: "center center",
+        duration: 0.18,
+        stagger: { each: 0.03, from: "end" },
+        ease: "power2.in",
+      })
+        .to(backdrop, { autoAlpha: 0, duration: 0.22, ease: "power2.in" }, 0.08)
+        .set(panel, { autoAlpha: 0 });
+    }
+  }, [menuOpen]);
+
+  useEffect(() => {
+    return () => {
+      menuTlRef.current?.kill();
+    };
+  }, []);
+
+  const toggleMenu = () => {
+    playTick();
+    setMenuOpen((prev) => !prev);
   };
 
   return (
     <>
+      {/* Top Floating 3-Plate Header (Left: Menu, Center: Brand Crest, Right: Apply) */}
       <header
-        className={`fixed z-50 top-4 left-1/2 -translate-x-1/2 w-[95%] max-w-6xl rounded-full transition-all duration-300 ${
-          isScrolled
-            ? "border border-[#789B63]/25 bg-[#080A09]/85 backdrop-blur-xl shadow-[0_4px_30px_rgba(0,0,0,0.6)] py-2 px-4 md:px-6"
-            : "border border-[#789B63]/15 bg-transparent py-2.5 px-4 md:px-6"
-        }`}
+        data-menu-open={menuOpen ? "true" : "false"}
+        className="fixed top-4 inset-x-4 z-50 flex items-center justify-between pointer-events-none select-none"
       >
-        <div className="flex items-center justify-between">
-          {/* Brand Logo */}
-          <a
-            href="#home"
-            onClick={(e) => handleAnchorClick(e, "#home")}
-            className="flex items-center gap-2.5 group cursor-pointer"
-          >
-            <div className="relative w-8 h-8 rounded-full border border-[#789B63]/35 bg-[#101510]/80 flex items-center justify-center shadow-[0_0_12px_rgba(120,155,99,0.18)] group-hover:scale-105 group-hover:border-[#A8C58B] transition-all duration-300 overflow-hidden">
-              <span className="text-xs font-mono font-extrabold text-[#A8C58B] tracking-tighter">
-                HS
-              </span>
-              <div className="absolute inset-0 bg-[#789B63]/10 opacity-0 group-hover:opacity-100 transition-opacity" />
-            </div>
-            <div className="flex items-center gap-1 font-mono text-lg font-bold tracking-wider">
-              <span className="text-[#F0EEE6] group-hover:text-[#A8C58B] transition-colors">
-                HackSync
-              </span>
-              <span className="text-[#A8C58B]">
-                II
-              </span>
-            </div>
-          </a>
-
-          {/* Desktop Nav Links */}
-          <nav className="hidden lg:flex items-center gap-1 bg-[#101510]/60 border border-[#789B63]/15 rounded-full px-2 py-1 backdrop-blur-md">
-            {NAV_LINKS.map((link) => {
-              const isActive = activeSection === link.href.substring(1);
-              return (
-                <a
-                  key={link.name}
-                  href={link.href}
-                  data-nav-home-active={
-                    isActive && link.href === "#home" ? "true" : undefined
-                  }
-                  onClick={(e) => handleAnchorClick(e, link.href)}
-                  className={`relative px-3.5 py-1.5 rounded-full text-xs font-mono uppercase tracking-widest transition-all duration-300 ${
-                    isActive
-                      ? "text-[#A8C58B] font-semibold bg-[#19231C]/80 border border-[#789B63]/30 shadow-[0_0_12px_rgba(120,155,99,0.2)]"
-                      : "text-[#C5C7BD] hover:text-[#F0EEE6] hover:bg-white/5"
-                  }`}
-                >
-                  {link.name}
-                </a>
-              );
-            })}
-          </nav>
-
-          {/* Right Action: Intro Replay & Devfolio Apply */}
-          <div className="hidden sm:flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={handlePlayIntro}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/15 bg-[#101510]/60 hover:border-[#789B63]/40 hover:bg-[#19231C]/50 text-[#C5C7BD] hover:text-[#F0EEE6] text-xs font-mono uppercase tracking-wider transition-all duration-300 shadow-sm"
-              title="Play Marvel Cinematic Intro"
-            >
-              <Film className="w-3.5 h-3.5 text-[#A8C58B]" />
-              <span>Intro</span>
-            </button>
-
-            <a
-              href="https://apply.devfolio.co"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group relative inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-mono font-medium tracking-wider uppercase text-[#080A09] bg-[#F0EEE6] hover:bg-[#A8C58B] shadow-[0_0_20px_rgba(168,197,139,0.25)] transition-all duration-300 hover:scale-105 active:scale-95"
-            >
-              <span>Apply</span>
-              <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-            </a>
-          </div>
-
-          {/* Mobile Menu Button */}
+        {/* Left: Menu / Close Plate */}
+        <div className="pointer-events-auto flex items-center">
           <button
             type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden relative p-2 rounded-full border border-[#789B63]/30 bg-[#101510]/80 text-[#C5C7BD] hover:text-[#F0EEE6] hover:border-[#A8C58B]/50 transition-colors"
-            aria-label="Toggle menu"
+            onClick={toggleMenu}
+            aria-expanded={menuOpen}
+            aria-controls="site-menu"
+            className="bp-plate h-10 px-4 inline-flex items-center gap-3 text-[13px] font-sans font-medium tracking-tight cursor-pointer"
           >
-            {mobileMenuOpen ? (
-              <X className="w-5 h-5 text-[#A8C58B]" />
-            ) : (
-              <Menu className="w-5 h-5" />
-            )}
+            <span className="bp-burger-lines" aria-hidden="true">
+              <i />
+              <i />
+            </span>
+            <span>{menuOpen ? "Close" : "Menu"}</span>
           </button>
+        </div>
+
+        {/* Center: Compact Single-Line Brand Plate */}
+        <a
+          href="#home"
+          onClick={(e) => handleAnchorClick(e, "#home")}
+          aria-label="HackSync II, home"
+          className="bp-plate pointer-events-auto h-10 px-3.5 sm:px-4 inline-flex items-center justify-center whitespace-nowrap"
+        >
+          <span className="font-display text-sm sm:text-base font-black uppercase tracking-[0.12em] text-[#F0EEE6]">
+            HACKSYNC <span className="text-[#A8C58B]">II</span>
+          </span>
+        </a>
+
+        {/* Right: Single Primary Action Plate (Intro button removed) */}
+        <div className="pointer-events-auto flex items-center">
+          <a
+            href="https://apply.devfolio.co"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={playTick}
+            className="bp-plate-cta group h-10 px-4 inline-flex items-center gap-2 text-[13px] font-sans font-medium tracking-tight"
+          >
+            <span>Apply now</span>
+            <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+          </a>
         </div>
       </header>
 
-      {/* Mobile Drawer */}
+      {/* Backdrop Scrim */}
       <div
-        className={`fixed inset-x-4 top-20 z-40 rounded-3xl border border-[#789B63]/25 bg-[#080A09]/95 backdrop-blur-2xl p-6 shadow-[0_10px_40px_rgba(0,0,0,0.8)] transition-all duration-300 lg:hidden ${
-          mobileMenuOpen
-            ? "opacity-100 translate-y-0 pointer-events-auto"
-            : "opacity-0 -translate-y-4 pointer-events-none"
+        ref={backdropRef}
+        aria-hidden="true"
+        onClick={() => setMenuOpen(false)}
+        className={`fixed inset-0 z-40 bg-[#080A09]/70 backdrop-blur-[3px] ${
+          menuOpen ? "pointer-events-auto" : "pointer-events-none"
+        }`}
+      />
+
+      {/* Expandable Tactile Bento Navigation Panel (Break Point style with staggered pop-up) */}
+      <nav
+        ref={menuPanelRef}
+        id="site-menu"
+        aria-label="Site navigation"
+        aria-hidden={!menuOpen}
+        className={`bp-menu-panel fixed top-[60px] left-2.5 right-2.5 md:right-auto md:w-[min(796px,calc(100vw-20px))] max-h-[calc(100svh-68px)] overflow-x-hidden overflow-y-auto p-1.5 z-50 select-none ${
+          menuOpen ? "pointer-events-auto" : "pointer-events-none"
         }`}
       >
-        <div className="flex flex-col gap-2">
-          {NAV_LINKS.map((link) => {
-            const isActive = activeSection === link.href.substring(1);
-            return (
-              <a
-                key={link.name}
-                href={link.href}
-                data-nav-home-active={
-                  isActive && link.href === "#home" ? "true" : undefined
-                }
-                onClick={(e) => handleAnchorClick(e, link.href)}
-                className={`flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-mono uppercase tracking-wider transition-all ${
-                  isActive
-                    ? "bg-[#19231C]/80 text-[#A8C58B] border border-[#789B63]/30"
-                    : "text-[#C5C7BD] hover:bg-white/5 hover:text-[#F0EEE6]"
-                }`}
-              >
-                <span>{link.name}</span>
-                {isActive && (
-                  <span
-                    data-nav-dot=""
-                    className="w-2 h-2 rounded-full bg-[#A8C58B] shadow-[0_0_8px_#A8C58B] transition-colors duration-500"
-                  />
-                )}
-              </a>
-            );
-          })}
+        <div className="flex flex-col gap-1">
+          {/* 2-Column Navigation Link Tiles */}
+          <ul
+            role="list"
+            className="grid grid-cols-1 sm:grid-cols-2 gap-1"
+          >
+            {NAV_LINKS.map((link, idx) => {
+              const isActive = activeSection === link.href.substring(1);
+              return (
+                <li key={link.name}>
+                  <a
+                    href={link.href}
+                    data-bp-tile=""
+                    tabIndex={menuOpen ? 0 : -1}
+                    data-nav-home-active={
+                      isActive && link.href === "#home" ? "true" : undefined
+                    }
+                    onClick={(e) => handleAnchorClick(e, link.href)}
+                    className={`bp-tile group relative h-[52px] sm:h-[92px] px-4 py-3 flex sm:flex-col items-center sm:items-stretch justify-between ${
+                      isActive
+                        ? "border-[#789B63]/55 bg-[#151E16]"
+                        : ""
+                    }`}
+                  >
+                    <div className="flex items-center justify-between sm:w-full order-2 sm:order-1">
+                      <span className="hidden sm:inline text-[10px] font-mono uppercase tracking-[0.2em] text-[#596157]">
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <ArrowUpRight className="w-3.5 h-3.5 text-[#858B80] group-hover:text-[#A8C58B] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                    </div>
 
-          <div className="pt-4 mt-2 border-t border-[#789B63]/15">
-            <a
-              href="https://apply.devfolio.co"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 w-full py-3 rounded-2xl font-mono text-xs uppercase tracking-widest font-semibold text-[#080A09] bg-[#F0EEE6] hover:bg-[#A8C58B] shadow-[0_0_20px_rgba(168,197,139,0.25)]"
-            >
-              <span>Apply with Devfolio</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </a>
+                    <div className="flex items-center gap-2.5 order-1 sm:order-2">
+                      <span
+                        className={`text-lg sm:text-2xl font-sans font-medium tracking-tight transition-colors ${
+                          isActive
+                            ? "text-[#A8C58B]"
+                            : "text-[#F0EEE6] group-hover:text-[#A8C58B]"
+                        }`}
+                      >
+                        {link.name}
+                      </span>
+                      {isActive && (
+                        <span
+                          data-nav-dot=""
+                          aria-hidden="true"
+                          className="w-1.5 h-1.5 bg-[#A8C58B] transition-colors duration-500"
+                        />
+                      )}
+                    </div>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+
+          {/* Contacts / Event Details Bento Tile */}
+          <div
+            data-bp-tile=""
+            className="bp-tile p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-[#F0EEE6]"
+          >
+            <div className="flex flex-col justify-between gap-2">
+              <div className="flex items-center justify-between">
+                <span className="text-lg sm:text-xl font-sans font-medium tracking-tight">
+                  HackSync 2.0
+                </span>
+                <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#A8C58B]">
+                  GDG TSEC
+                </span>
+              </div>
+              <div className="mt-1">
+                <span className="block text-[10px] font-mono uppercase tracking-[0.18em] text-[#858B80]">
+                  Venue
+                </span>
+                <span className="text-sm font-sans text-[#C5C7BD]">
+                  Thadomal Shahani Engineering College, Bandra Mumbai
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between gap-3 sm:border-l sm:border-[#789B63]/15 sm:pl-5">
+              <div>
+                <span className="block text-[10px] font-mono uppercase tracking-[0.18em] text-[#858B80]">
+                  Schedule
+                </span>
+                <span className="text-sm font-sans text-[#F0EEE6]">
+                  14th – 16th January 2026 • 24 Hours
+                </span>
+              </div>
+              <div className="flex items-center gap-5 text-xs font-mono uppercase tracking-[0.14em]">
+                <a
+                  href="mailto:dsctsec@gmail.com"
+                  tabIndex={menuOpen ? 0 : -1}
+                  className="text-[#C5C7BD] hover:text-[#A8C58B] transition-colors"
+                >
+                  Email
+                </a>
+                <a
+                  href="https://www.instagram.com/gdg_tsec"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  tabIndex={menuOpen ? 0 : -1}
+                  className="text-[#C5C7BD] hover:text-[#A8C58B] transition-colors"
+                >
+                  Instagram
+                </a>
+                <a
+                  href="https://www.linkedin.com/company/gdg-tsec/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  tabIndex={menuOpen ? 0 : -1}
+                  className="text-[#C5C7BD] hover:text-[#A8C58B] transition-colors"
+                >
+                  LinkedIn
+                </a>
+              </div>
+            </div>
           </div>
+
+          {/* Full-Width High-Contrast Ivory Bottom CTA Tile (matching Break Point's bottom Book tile) */}
+          <a
+            href="https://apply.devfolio.co"
+            data-bp-tile=""
+            target="_blank"
+            rel="noopener noreferrer"
+            tabIndex={menuOpen ? 0 : -1}
+            onClick={playTick}
+            className="bp-tile-cta group relative h-[76px] sm:h-[104px] px-5 py-4 flex items-center justify-center"
+          >
+            <span className="text-xl sm:text-3xl font-sans font-medium tracking-tight">
+              Apply on Devfolio
+            </span>
+            <ArrowUpRight className="absolute top-3.5 right-3.5 w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+          </a>
         </div>
-      </div>
+      </nav>
     </>
   );
 }

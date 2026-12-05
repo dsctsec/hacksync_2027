@@ -15,65 +15,6 @@ export default function HeroAboutSection() {
   const heroStageRef = useRef<HTMLDivElement>(null);
   const heroFrameRef = useRef<HTMLDivElement>(null);
   const heroRimRef = useRef<HTMLDivElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const videoWrapperRef = useRef<HTMLDivElement>(null);
-
-  // Background video autoplay + offscreen/occlusion pause management so video stops decoding past #about
-  useEffect(() => {
-    const video = videoRef.current;
-    const wrapper = wrapperRef.current;
-    if (!video || !wrapper) return;
-
-    video.muted = true;
-    video.defaultMuted = true;
-    video.playsInline = true;
-
-    let isInView = true;
-    let domainsOpaque = false;
-
-    const tryPlay = () => {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      const p = video.play();
-      if (p !== undefined) {
-        p.catch((err) => {
-          console.warn("Doom background video autoplay deferred:", err);
-        });
-      }
-    };
-
-    tryPlay();
-
-    const syncPlayback = () => {
-      if (isInView && !domainsOpaque) {
-        tryPlay();
-      } else if (!video.paused) {
-        video.pause();
-      }
-    };
-
-    const handleOcclusion = (e: Event) => {
-      const detail = (e as CustomEvent<{ source?: string; opaque?: boolean }>).detail;
-      if (detail?.source !== "domains") return;
-      domainsOpaque = Boolean(detail.opaque);
-      syncPlayback();
-    };
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        isInView = entry.isIntersecting;
-        syncPlayback();
-      },
-      { threshold: 0.01, rootMargin: "300px" }
-    );
-
-    window.addEventListener("hacksync-bg-occlusion", handleOcclusion);
-    observer.observe(wrapper);
-
-    return () => {
-      window.removeEventListener("hacksync-bg-occlusion", handleOcclusion);
-      observer.disconnect();
-    };
-  }, []);
 
   // Coordinated GSAP ScrollTrigger 3D Shrink & Parallax Timeline (pure GPU transform & opacity)
   useEffect(() => {
@@ -89,7 +30,6 @@ export default function HeroAboutSection() {
       const wrapper = wrapperRef.current;
       const heroStage = heroStageRef.current;
       const heroFrame = heroFrameRef.current;
-      const video = videoRef.current;
       if (!wrapper || !heroStage || !heroFrame) return;
 
       const isMobile = window.innerWidth < 768;
@@ -114,14 +54,6 @@ export default function HeroAboutSection() {
       });
       if (heroRimRef.current) {
         gsap.set(heroRimRef.current, { opacity: 0 });
-      }
-
-      if (video) {
-        gsap.set(video, {
-          scale: 1.14,
-          y: 20,
-          transformOrigin: "center center",
-        });
       }
 
       // 2. Master Pinned Scrubbed ScrollTrigger Timeline
@@ -189,21 +121,7 @@ export default function HeroAboutSection() {
         0.52
       );
 
-      // PHASE E: Background Video Camera Push-In & Settlement (0.08 -> 0.85)
-      if (video) {
-        tl.to(
-          video,
-          {
-            scale: 1.0,
-            y: 0,
-            duration: 0.77,
-            ease: "power1.out",
-          },
-          0.08
-        );
-      }
-
-      // PHASE F: Pinned Hold & Seamless Handoff (0.74 -> 1.00)
+      // PHASE E: Pinned Hold & Seamless Handoff (0.74 -> 1.00)
       tl.to({}, { duration: 0.26 }, 0.74);
 
       // Scrubbed AboutSection entrance parallax as About scrolls naturally into view
@@ -294,33 +212,7 @@ export default function HeroAboutSection() {
       ref={wrapperRef}
       className="relative w-full bg-transparent overflow-visible"
     >
-      {/* 1. SINGLE CONTINUOUS FULL-BLEED STICKY BACKGROUND VIDEO (DOOM_EDIT.MP4) */}
-      <div
-        ref={videoWrapperRef}
-        aria-hidden="true"
-        className="absolute inset-0 w-full h-full pointer-events-none overflow-hidden -z-10 select-none"
-      >
-        <div className="sticky top-0 left-0 w-full h-[100svh] overflow-hidden pointer-events-none">
-          <video
-            ref={videoRef}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
-            className="w-full h-full object-cover object-center will-change-transform"
-          >
-            <source src="/doom_edit.mp4" type="video/mp4" />
-          </video>
-
-          {/* High-Contrast Latverian Overlay Matrix (zero backdrop-blur over live video) */}
-          <div className="absolute inset-0 bg-[#080A09]/78" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#080A09] via-transparent to-[#080A09]" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_25%,rgba(8,10,9,0.85)_80%,#080A09_100%)]" />
-        </div>
-      </div>
-
-      {/* 2. PINNED HERO 3D PERSPECTIVE TRANSITION STAGE */}
+      {/* 1. PINNED HERO 3D PERSPECTIVE TRANSITION STAGE */}
       <div
         ref={heroStageRef}
         className="relative z-20 w-full h-[100svh] min-h-[100svh] flex items-center justify-center overflow-hidden bg-transparent select-none"
@@ -345,9 +237,9 @@ export default function HeroAboutSection() {
         </div>
       </div>
 
-      {/* 3. ABOUT SECTION (flows naturally below Hero, zero fog/pin bridge transition) */}
+      {/* 2. ABOUT SECTION (flows naturally over the global cosmic particle backdrop) */}
       <div className="relative z-10 w-full bg-transparent">
-        <AboutSection hasExternalVideo={true} />
+        <AboutSection />
       </div>
     </div>
   );
