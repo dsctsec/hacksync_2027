@@ -167,7 +167,7 @@ export default function BackgroundAudio() {
             isPlaying ? "Stop background music" : "Play background music"
           }
           title={isPlaying ? "Mute theme music" : "Play theme music"}
-          className={`bg-audio-btn fixed bottom-[86px] right-5 sm:bottom-[90px] sm:right-6 z-40 flex items-center justify-center w-11 h-11 rounded-full border backdrop-blur-md cursor-pointer transition-all duration-300 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00f293] ${
+          className={`bg-audio-btn fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 flex items-center justify-center w-11 h-11 rounded-full border backdrop-blur-md cursor-pointer transition-all duration-300 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00f293] ${
             isPlaying
               ? "bg-[#080A09]/85 border-[#00f293]/55 shadow-[0_0_18px_rgba(0,242,147,0.28)]"
               : "bg-[#080A09]/80 border-[#789B63]/35 hover:border-[#A8C58B]/60 shadow-lg"

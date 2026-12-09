@@ -1,7 +1,0 @@
-/node_modules/
-/.next/
-/public/doom-ai/loader.js
-/public/doom-ai/widget.css
-next-env.d.ts
-*.tsbuildinfo
-!.env.example

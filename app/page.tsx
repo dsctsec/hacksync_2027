@@ -9,7 +9,6 @@ import GallerySection from "./components/GallerySection";
 import Footer from "./components/Footer";
 import IntroVideo from "./components/IntroVideo";
 import BackgroundAudio from "./components/BackgroundAudio";
-import DoomAIWidget from "./components/DoomAIWidget";
 
 export default function Home() {
   return (
@@ -19,9 +18,6 @@ export default function Home() {
 
       {/* Continuous Theme Audio after Intro + Bottom-Right Beat Toggle */}
       <BackgroundAudio />
-
-      {/* DOOM AI Event Assistant Widget */}
-      <DoomAIWidget />
 
       <div className="relative flex-1 w-full flex flex-col justify-between min-h-screen bg-transparent select-none">
         {/* Floating Pill Navigation */}
