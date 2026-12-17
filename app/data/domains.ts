@@ -105,8 +105,8 @@ export const DOMAINS: DomainItem[] = [
     id: "web-app",
     title: "Web / App",
     description:
-      "Architect resilient full-stack applications, distributed microservices, and real-time collaborative edge interfaces.",
-    tags: ["Next.js", "WebSockets", "Edge Compute", "GraphQL", "Cloud Native"],
+      "Build a web or mobile app that solves a real problem. Use any stack you like, and ship something that actually works.",
+    tags: ["React", "Next.js", "Node.js", "Firebase", "Flutter"],
     bounty: "₹15,000 + ₹5,000",
     applyUrl: "https://apply.devfolio.co",
     orbSrc: "/domain/optimized/avengers_A_orb.webp",
@@ -133,8 +133,8 @@ export const DOMAINS: DomainItem[] = [
     id: "ai-ml",
     title: "AI / ML",
     description:
-      "Unleash autonomous AI agents, multimodal transformers, predictive modeling, and computer vision systems.",
-    tags: ["PyTorch", "LLM Orchestration", "Transformers", "Agent Swarms", "Computer Vision"],
+      "Train a model or build a tool powered by AI that does something useful, like reading images, answering questions or making predictions.",
+    tags: ["Python", "PyTorch", "scikit-learn", "OpenCV", "LLM APIs"],
     bounty: "₹15,000 + ₹5,000",
     applyUrl: "https://apply.devfolio.co",
     orbSrc: "/domain/optimized/fantastic_4_orb.webp",
@@ -159,8 +159,8 @@ export const DOMAINS: DomainItem[] = [
     id: "blockchain",
     title: "Blockchain",
     description:
-      "Engineer verifiable decentralized protocols, zero-knowledge proofs, smart contracts, and DeFi architectures.",
-    tags: ["Solidity", "Rust", "ZK-SNARKs", "EVM Rollups", "DeFi"],
+      "Build something on the blockchain, such as a smart contract, a dApp, or a tool that makes transactions more transparent.",
+    tags: ["Solidity", "Ethereum", "Hardhat", "Web3.js", "Polygon"],
     bounty: "₹15,000 + ₹5,000",
     applyUrl: "https://apply.devfolio.co",
     orbSrc: "/domain/optimized/loki_orb.webp",
@@ -185,8 +185,8 @@ export const DOMAINS: DomainItem[] = [
     id: "open-innovation",
     title: "Open Innovation",
     description:
-      "Tackle unconventional frontiers spanning IoT embedded firmware, cybersecurity, healthcare, and hardware moonshots.",
-    tags: ["Embedded C++", "IoT Mesh", "Cyber Defense", "FinTech", "Moonshots"],
+      "Have an idea that doesn't fit the other tracks? Build it here, whether it's hardware, IoT, security, health or something new.",
+    tags: ["Arduino", "IoT", "Cybersecurity", "HealthTech", "FinTech"],
     bounty: "₹15,000 + ₹5,000",
     applyUrl: "https://apply.devfolio.co",
     orbSrc: "/domain/optimized/x_men_orb.webp",

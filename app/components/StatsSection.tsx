@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useEffect } from "react";
-import { BarChart3, Users, FolderKanban, MapPin, Trophy, Flame } from "lucide-react";
+import { Users, FolderKanban, MapPin, Trophy } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -12,26 +12,26 @@ if (typeof window !== "undefined") {
 const STATS = [
   {
     value: "500+",
-    label: "REGISTRATIONS",
-    description: "Passionate engineers and designers competing from leading universities.",
+    label: "Registrations",
+    description: "Students from colleges across the country signed up.",
     icon: Users,
   },
   {
     value: "45+",
-    label: "PROJECTS MADE",
-    description: "Fully functioning prototypes shipped and deployed in 24 hours.",
+    label: "Projects built",
+    description: "Working prototypes built in 24 hours.",
     icon: FolderKanban,
   },
   {
     value: "5+",
-    label: "CITIES REPRESENTED",
-    description: "Multiverse presence from major technological hubs across the nation.",
+    label: "Cities",
+    description: "Teams came in from different cities.",
     icon: MapPin,
   },
   {
     value: "₹60K+",
-    label: "BOUNTY POOL",
-    description: "Cash prizes, sponsored tool credits, and premium hardware swags.",
+    label: "Prize pool",
+    description: "Cash prizes, tool credits and swag.",
     icon: Trophy,
   },
 ];
@@ -321,25 +321,13 @@ export default function StatsSection() {
           {/* Stats Content: Revealed seamlessly once the circle expands */}
           <div className="max-w-6xl w-full mx-auto relative z-10 flex flex-col justify-center my-auto">
             {/* Header */}
-            <div ref={headerRef} className="text-center mb-5 sm:mb-8 opacity-0">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-black/30 bg-black/20 mb-2 sm:mb-3 shadow-sm">
-                <BarChart3 className="w-4 h-4 text-black" />
-                <span className="text-xs font-mono uppercase tracking-[0.25em] text-black font-extrabold">
-                  TELEMETRY LOGS
-                </span>
-              </div>
-
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight text-black mb-2">
-                BY THE{" "}
-                <span className="underline decoration-black/30 decoration-4 underline-offset-8">
-                  NUMBERS
-                </span>
+            <div ref={headerRef} className="text-center mb-6 sm:mb-10 opacity-0">
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight text-black mb-3">
+                By the numbers
               </h2>
 
-              <div className="w-20 sm:w-24 h-1.5 bg-black mx-auto rounded-full shadow-sm" />
-
-              <p className="mt-2.5 text-xs sm:text-sm font-mono text-black/85 uppercase tracking-widest max-w-lg mx-auto font-semibold">
-                Scale and impact of HackSync across past and present editions
+              <p className="font-sans text-sm sm:text-base text-black/80 max-w-md mx-auto">
+                What past editions of HackSync looked like.
               </p>
             </div>
 
@@ -348,35 +336,26 @@ export default function StatsSection() {
               ref={cardsContainerRef}
               className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5"
             >
-              {STATS.map((stat, idx) => {
+              {STATS.map((stat) => {
                 const Icon = stat.icon;
                 return (
                   <div
                     key={stat.label}
-                    className="portal-stat-card group relative rounded-2xl sm:rounded-3xl border border-black/25 bg-[#101510]/96 p-4 sm:p-6 text-center shadow-[0_15px_35px_rgba(0,0,0,0.4)] hover:bg-[#080A09] hover:border-[#19231C] hover:shadow-[0_20px_45px_rgba(0,0,0,0.55)] transition-all duration-300 transform flex flex-col justify-between opacity-0"
+                    className="portal-stat-card relative rounded-lg border border-black/25 bg-[#101510]/96 p-5 sm:p-7 text-center shadow-[0_8px_20px_rgba(0,0,0,0.3)] hover:bg-[#080A09] hover:border-[#789B63]/60 transition-colors duration-300 opacity-0"
                   >
-                    <div>
-                      <div className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-3 sm:mb-4 rounded-xl border border-[#789B63]/40 bg-[#19231C]/80 flex items-center justify-center shadow-[0_0_15px_rgba(120,155,99,0.3)] group-hover:scale-110 transition-transform">
-                        <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-[#A8C58B]" />
-                      </div>
+                    <Icon className="w-5 h-5 sm:w-6 sm:h-6 mx-auto mb-3 sm:mb-4 text-[#A8C58B]" />
 
-                      <span className="text-3xl sm:text-4xl md:text-5xl font-black font-mono text-[#F0EEE6] group-hover:text-[#A8C58B] transition-colors tracking-tight block mb-1 sm:mb-2">
-                        {stat.value}
-                      </span>
+                    <span className="text-3xl sm:text-4xl md:text-5xl font-black font-mono text-[#F0EEE6] tracking-tight block mb-1 sm:mb-2">
+                      {stat.value}
+                    </span>
 
-                      <h3 className="text-[11px] sm:text-xs font-mono font-bold tracking-widest uppercase text-[#A8C58B] mb-2">
-                        {stat.label}
-                      </h3>
+                    <h3 className="text-xs sm:text-sm font-mono font-semibold text-[#A8C58B] mb-2">
+                      {stat.label}
+                    </h3>
 
-                      <p className="text-[11px] sm:text-xs text-[#C5C7BD] font-light leading-relaxed hidden sm:block">
-                        {stat.description}
-                      </p>
-                    </div>
-
-                    <div className="pt-3 sm:pt-4 mt-3 sm:mt-5 border-t border-[#263329]/70 flex items-center justify-center gap-1.5 text-[9px] sm:text-[10px] font-mono text-[#789B63] uppercase font-medium">
-                      <Flame className="w-3 h-3 text-[#A8C58B]" />
-                      <span>METRIC 0{idx + 1} VERIFIED</span>
-                    </div>
+                    <p className="font-sans text-[11px] sm:text-xs text-[#C5C7BD] leading-relaxed hidden sm:block">
+                      {stat.description}
+                    </p>
                   </div>
                 );
               })}
