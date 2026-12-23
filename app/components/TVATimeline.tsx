@@ -6,7 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { INFINITY_STONE_THEMES } from "./TVAStoneThemes";
 import type { createTimelineScene } from "./TVATimelineScene";
 
-type Milestone = { day: string; date: string; title: string; time: string; description: string };
+type Milestone = { day: string; date: string; mode: string; title: string; time: string; description: string };
 const REVEAL_START = 0.05;
 const REVEAL_END = 0.94;
 const clamp = gsap.utils.clamp;
@@ -123,11 +123,16 @@ export default function TVATimeline({ milestones }: { milestones: Milestone[] })
           restingY + (above ? 1 : -1) * (1 - alpha) * 14
         );
         label.dataset.current = current ? "true" : "false";
-        label.style.clipPath = above
-          ? `inset(${(1 - alpha) * 100}% 0 0 0)`
-          : `inset(0 0 ${(1 - alpha) * 100}% 0)`;
+        label.dataset.side = above ? "above" : "below";
+        label.style.clipPath =
+          alpha >= 0.995
+            ? "none"
+            : above
+              ? `inset(${(1 - alpha) * 100}% 0 0 0)`
+              : `inset(0 0 ${(1 - alpha) * 100}% 0)`;
         const edge = above ? top + labelHeight : top;
-        const tipX = clamp(left + 12, left + labelWidth - 12, branchX);
+        const tipX = clamp(left + 14, left + labelWidth - 14, branchX);
+        label.style.setProperty("--port-x", `${Math.round(tipX - left)}px`);
         label.style.transform = `translate3d(${left}px, ${top}px, 0)`;
         label.style.opacity = String(alpha * (current ? 1 : 0.72));
 
@@ -343,9 +348,29 @@ export default function TVATimeline({ milestones }: { milestones: Milestone[] })
                       labels.current[index] = element;
                     }}
                   >
-                    <p>{item.date} / {item.time}</p>
-                    <h3>{item.title}</h3>
-                    <p className="tva-description">{item.description}</p>
+                    <div className="tva-dossier">
+                      <div className="tva-dossier-body">
+                        <div className="tva-card-header">
+                          <span className="tva-card-day">
+                            <span className="tva-live-dot" aria-hidden="true" />
+                            {item.day} · {item.date}
+                          </span>
+                          <span className="tva-card-serial">
+                            {stone.name} STONE · {String(index + 1).padStart(2, "0")}/{String(count).padStart(2, "0")}
+                          </span>
+                        </div>
+                        <div className="tva-card-content">
+                          <div className="tva-card-meta">
+                            <span className="tva-card-time">{item.time}</span>
+                            <span className="tva-card-mode">{item.mode}</span>
+                          </div>
+                          <h3>{item.title}</h3>
+                          <p className="tva-description">{item.description}</p>
+                        </div>
+                      </div>
+                    </div>
+                    <span className="tva-corners" aria-hidden="true" />
+                    <span className="tva-port" aria-hidden="true" />
                   </li>
                 );
               })}

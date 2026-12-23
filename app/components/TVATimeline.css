@@ -134,29 +134,236 @@
   top: 0;
   left: 0;
   width: max-content;
-  max-width: min(270px, calc(100% - 32px));
-  padding: 8px 11px;
-  border-block: 1px solid var(--stone-accent, #b16a42);
+  max-width: min(340px, calc(100% - 32px));
   color: var(--paper);
-  background: rgba(14, 10, 7, 0.92);
-  box-shadow: 0 0 18px var(--stone-soft, transparent);
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.5));
+  transition: filter 0.25s ease;
   will-change: transform, opacity;
 }
 
-.tva-labels li > p:first-child {
+.tva-labels li[data-current="true"] {
+  filter:
+    drop-shadow(0 0 14px var(--stone-soft, transparent))
+    drop-shadow(0 12px 24px rgba(0, 0, 0, 0.65));
+}
+
+.tva-dossier {
+  position: relative;
+  padding: 1px;
+  clip-path: polygon(
+    11px 0,
+    100% 0,
+    100% calc(100% - 11px),
+    calc(100% - 11px) 100%,
+    0 100%,
+    0 11px
+  );
+  background: color-mix(in srgb, var(--stone-accent, #b16a42) 38%, rgba(255, 255, 255, 0.08));
+  transition: background 0.25s ease;
+}
+
+.tva-labels li[data-current="true"] .tva-dossier {
+  background: linear-gradient(
+    135deg,
+    var(--stone-accent, #b16a42) 0%,
+    color-mix(in srgb, var(--stone-accent, #b16a42) 48%, rgba(255, 255, 255, 0.14)) 50%,
+    var(--stone-accent, #b16a42) 100%
+  );
+}
+
+.tva-dossier-body {
+  clip-path: polygon(
+    10px 0,
+    100% 0,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    0 100%,
+    0 10px
+  );
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.024) 0 1px,
+      transparent 1px 3px
+    ),
+    rgba(14, 10, 7, 0.92);
+}
+
+.tva-labels li[data-current="true"][data-side="above"] .tva-dossier-body {
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.026) 0 1px,
+      transparent 1px 3px
+    ),
+    radial-gradient(135px 72px at var(--port-x, 50%) 100%, var(--stone-soft, transparent), transparent 72%),
+    rgba(14, 10, 7, 0.95);
+}
+
+.tva-labels li[data-current="true"][data-side="below"] .tva-dossier-body {
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.026) 0 1px,
+      transparent 1px 3px
+    ),
+    radial-gradient(135px 72px at var(--port-x, 50%) 0%, var(--stone-soft, transparent), transparent 72%),
+    rgba(14, 10, 7, 0.95);
+}
+
+.tva-corners {
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  background:
+    linear-gradient(var(--stone-accent, #b16a42), var(--stone-accent, #b16a42)) 100% 0 / 11px 2px no-repeat,
+    linear-gradient(var(--stone-accent, #b16a42), var(--stone-accent, #b16a42)) 100% 0 / 2px 11px no-repeat,
+    linear-gradient(var(--stone-accent, #b16a42), var(--stone-accent, #b16a42)) 0 100% / 11px 2px no-repeat,
+    linear-gradient(var(--stone-accent, #b16a42), var(--stone-accent, #b16a42)) 0 100% / 2px 11px no-repeat;
+}
+
+.tva-labels li[data-current="true"] .tva-corners {
+  opacity: 1;
+}
+
+.tva-port {
+  position: absolute;
+  left: var(--port-x, 50%);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid #0e0a07;
+  background: var(--stone-accent, #b16a42);
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: 0.72;
+  transition: opacity 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.tva-labels li[data-side="above"] .tva-port {
+  bottom: -4px;
+}
+
+.tva-labels li[data-side="below"] .tva-port {
+  top: -4px;
+}
+
+.tva-labels li[data-current="true"] .tva-port {
+  opacity: 1;
+  transform: translateX(-50%) scale(1.18);
+  box-shadow:
+    0 0 8px var(--stone-accent, #b16a42),
+    0 0 18px var(--stone-soft, transparent);
+}
+
+.tva-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 14px 6px;
+  border-bottom: 1px solid color-mix(in srgb, var(--stone-accent, #b16a42) 24%, transparent);
+  background: color-mix(in srgb, var(--stone-accent, #b16a42) 7%, transparent);
+  font: 500 0.6rem/1.2 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tva-labels li[data-current="true"] .tva-card-header {
+  border-bottom-color: color-mix(in srgb, var(--stone-accent, #b16a42) 42%, transparent);
+  background: color-mix(in srgb, var(--stone-accent, #b16a42) 12%, transparent);
+}
+
+.tva-card-day {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: color-mix(in srgb, var(--paper) 78%, var(--stone-accent, #b16a42));
+  white-space: nowrap;
+}
+
+.tva-card-serial {
   color: var(--stone-accent, var(--amber));
-  font-size: clamp(0.58rem, 1.5vw, 0.69rem);
+  white-space: nowrap;
+  opacity: 0.9;
+}
+
+.tva-live-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--stone-accent, #b16a42);
+  opacity: 0.45;
+  flex-shrink: 0;
+}
+
+.tva-labels li[data-current="true"] .tva-live-dot {
+  opacity: 1;
+  box-shadow: 0 0 8px var(--stone-accent, #b16a42);
+  animation: tva-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes tva-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+.tva-card-content {
+  padding: 9px 14px 12px;
+}
+
+.tva-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tva-card-mode {
+  padding: 2px 6px;
+  border: 1px solid color-mix(in srgb, var(--stone-accent, #b16a42) 38%, transparent);
+  color: var(--stone-accent, var(--amber));
+  background: color-mix(in srgb, var(--stone-accent, #b16a42) 8%, transparent);
+  font: 500 0.58rem/1.2 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tva-card-time {
+  display: inline-block;
+  padding: 2px 8px;
+  border-left: 2px solid var(--stone-accent, #b16a42);
+  background: color-mix(in srgb, var(--stone-accent, #b16a42) 15%, transparent);
+  color: var(--paper);
+  font: 600 0.72rem/1.25 var(--font-mono);
+  letter-spacing: 0.05em;
 }
 
 .tva-labels h3 {
-  margin-top: 4px;
-  font: 700 clamp(1.1rem, 2.05vw, 1.55rem)/1.06 var(--font-display);
+  margin-top: 8px;
+  font: 700 clamp(0.96rem, 1.35vw, 1.12rem)/1.2 var(--font-sans);
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  color: var(--paper);
+}
+
+.tva-labels li[data-current="false"] h3 {
+  color: color-mix(in srgb, var(--paper) 82%, transparent);
 }
 
 .tva-description {
   margin-top: 5px;
-  color: var(--muted);
-  font: 0.78rem/1.35 var(--font-sans);
+  color: color-mix(in srgb, var(--paper) 68%, var(--muted));
+  font: 400 0.77rem/1.4 var(--font-sans);
 }
 
 .tva-journey[data-status="archive"] .tva-station {
@@ -207,7 +414,21 @@
     inset: 74px 14px auto;
   }
   .tva-labels li {
-    max-width: min(280px, calc(100% - 32px));
+    max-width: min(306px, calc(100% - 28px));
+  }
+  .tva-card-header {
+    padding: 6px 12px 5px;
+    font-size: 0.56rem;
+    gap: 8px;
+  }
+  .tva-card-content {
+    padding: 8px 12px 10px;
+  }
+  .tva-labels h3 {
+    font-size: 0.92rem;
+  }
+  .tva-description {
+    font-size: 0.74rem;
   }
 }
 

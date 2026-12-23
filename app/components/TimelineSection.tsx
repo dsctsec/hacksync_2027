@@ -10,91 +10,94 @@ interface TimelineEvent {
 
 const TIMELINE_DATA: Record<
   string,
-  { label: string; date: string; events: TimelineEvent[] }
+  { label: string; date: string; mode: string; events: TimelineEvent[] }
 > = {
   day1: {
     label: "DAY 1",
-    date: "22 JAN 2027",
+    date: "20 JAN 2027",
+    mode: "ONLINE",
     events: [
       {
-        time: "8:00 A.M.",
-        title: "Reporting",
+        time: "10:00 A.M.",
+        title: "PS Release (Temporary)",
         description:
-          "Team check-in at Thadomal Shahani Engineering College, Bandra, with valid college ID and registration confirmation.",
+          "Provisional problem statements released across Web, AI/ML, and Blockchain so teams can start exploring ideas.",
       },
       {
-        time: "9:00 A.M.",
-        title: "Problem Statements Allocation",
+        time: "6:00 P.M.",
+        title: "Inauguration & PS Allocation",
         description:
-          "Organizer-curated problem statements released across Web, AI/ML, and Blockchain; each team selects one and begins the 24-hour build.",
+          "Official inauguration ceremony followed by final problem statement allocation for shortlisted teams.",
       },
       {
-        time: "1:00 P.M.",
-        title: "Lunch",
+        time: "7:00 P.M.",
+        title: "Hackathon Starts",
         description:
-          "Midday refueling break on campus as teams architect core systems and initial prototypes.",
-      },
-      {
-        time: "6:30 P.M.",
-        title: "Mentor Interaction",
-        description:
-          "One-on-one technical guidance, architecture review, and debugging feedback with mentors.",
-      },
-      {
-        time: "8:30 P.M.",
-        title: "Dinner",
-        description:
-          "Evening meal before the overnight 24-hour development sprint at the venue.",
+          "The 24-hour online build round kicks off officially as teams initialize repositories and start building.",
       },
     ],
   },
   day2: {
     label: "DAY 2",
-    date: "23 JAN 2027",
+    date: "21 JAN 2027",
+    mode: "ONLINE",
     events: [
       {
-        time: "8:00 A.M.",
-        title: "Breakfast",
+        time: "11:00 A.M.",
+        title: "Mentoring Round",
         description:
-          "Morning fuel as teams finalize repositories, live demos, and presentation decks.",
+          "Focused 5-minute mentoring sessions per team with technical mentors for architecture and implementation feedback.",
       },
       {
-        time: "9:00 A.M.",
-        title: "Hackathon Concludes, Submission Closes",
+        time: "7:00 P.M.",
+        title: "Hackathon Ends & Judging Begins",
         description:
-          "The 24-hour build window concludes; final repositories and demo presentations are locked before the deadline.",
+          "The 24-hour online coding round concludes and internal judging begins to shortlist the top 15 finalist teams.",
       },
+    ],
+  },
+  day3: {
+    label: "DAY 3",
+    date: "22 JAN 2027",
+    mode: "OFFLINE · TSEC",
+    events: [
       {
         time: "9:30 A.M.",
-        title: "Judging Round 1",
+        title: "Hackathon Teams Reporting",
         description:
-          "Internal panel evaluates every team on innovation, technical complexity, feasibility, impact, and presentation.",
+          "Top 15 shortlisted teams report offline at Thadomal Shahani Engineering College, Bandra.",
+      },
+      {
+        time: "10:00 A.M.",
+        title: "Judging Begins",
+        description:
+          "Offline Round 2 finale judging starts with live project demonstrations before external industry experts.",
       },
       {
         time: "1:00 P.M.",
-        title: "Top 15 Teams Announced",
+        title: "Lunch Break",
         description:
-          "The top 15 finalist teams advancing from internal evaluation to the grand finale are revealed.",
+          "Midday lunch break and refreshments on campus before the final afternoon presentations.",
       },
       {
         time: "2:00 P.M.",
-        title: "Judging Round 2",
+        title: "Round 2 Ends",
         description:
-          "The 15 finalists present live before an external panel of industry experts.",
+          "Concluding offline finale pitches wrap up and final scores are compiled by the jury.",
       },
       {
-        time: "4:00 P.M.",
-        title: "Winners Declared",
+        time: "2:30 – 3:00 P.M.",
+        title: "Results",
         description:
-          "External judges announce the champions and conclude HackSync 3.0.",
+          "Winners announced across domains, concluding HackSync 3rd Edition.",
       },
     ],
   },
 };
 
 export default function TimelineSection() {
-  const milestones = Object.values(TIMELINE_DATA).flatMap(({ label, date, events }) =>
-    events.map((event) => ({ ...event, day: label, date })),
+  const milestones = Object.values(TIMELINE_DATA).flatMap(({ label, date, mode, events }) =>
+    events.map((event) => ({ ...event, day: label, date, mode })),
   );
 
   return (
@@ -102,7 +105,7 @@ export default function TimelineSection() {
       <header className="tva-heading">
         <p className="tva-channel">TVA <span /> Temporal archives</p>
         <h2 id="timeline-title">Sacred<br />Timeline<span>.</span></h2>
-        <p className="tva-archive">HackSync 3.0 · 22–23 January 2027<br />Offline 24-hour hackathon at TSEC, Bandra.</p>
+        <p className="tva-archive">HackSync (3rd Edition) · 20–22 January 2027<br />Hybrid hackathon — 24h Online (20–21 Jan) &amp; Offline Finale (22 Jan at TSEC, Bandra).</p>
       </header>
       <TVATimeline milestones={milestones} />
     </section>
