@@ -12,26 +12,50 @@ if (typeof window !== "undefined") {
 const GALLERY_IMAGES = [
   {
     id: 1,
-    name: "Doctor Doom",
-    image: "/gallary/Tony Star ( marvel).jpg",
+    name: "HackSync II opening briefing at TSEC auditorium",
+    image: "/gallary/20260116_114548.jpg",
     accent: "#A8C58B",
   },
   {
     id: 2,
-    name: "Thor Odinson",
-    image: "/gallary/Thor.jpg",
+    name: "HackSync II TechSprint banner at TSEC",
+    image: "/gallary/20260116_114835.jpg",
     accent: "#B99A60",
   },
   {
     id: 3,
-    name: "Incredible Hulk",
-    image: "/gallary/hulk.jpg",
+    name: "HackSync II Web/App track winner award presentation",
+    image: "/gallary/20260116_163055.jpg",
     accent: "#789B63",
   },
   {
     id: 4,
-    name: "Spider-Man",
-    image: "/gallary/spiderman.jpg",
+    name: "HackSync II Web/App track runner-up award presentation",
+    image: "/gallary/20260116_163117.jpg",
+    accent: "#C3D5A4",
+  },
+  {
+    id: 5,
+    name: "HackSync II AI-ML track runner-up award presentation",
+    image: "/gallary/20260116_163151.jpg",
+    accent: "#A8C58B",
+  },
+  {
+    id: 6,
+    name: "HackSync II AI-ML track winner Team 1Hp Clutch",
+    image: "/gallary/20260116_163225(0).jpg",
+    accent: "#B99A60",
+  },
+  {
+    id: 7,
+    name: "HackSync II Blockchain track runner-up Team AAA Battery",
+    image: "/gallary/20260116_163302.jpg",
+    accent: "#789B63",
+  },
+  {
+    id: 8,
+    name: "HackSync II Blockchain track winner Team Status 200",
+    image: "/gallary/20260116_163338.jpg",
     accent: "#C3D5A4",
   },
 ];
@@ -82,7 +106,7 @@ export default function GallerySection() {
           trigger: section,
           start: "top top",
           end: () =>
-            `+=${Math.round(window.innerHeight * ((totalSlides - 1) * 2.2 + 0.8))}`,
+            `+=${Math.round(window.innerHeight * ((totalSlides - 1) * 1.35 + 0.6))}`,
           pin: true,
           pinSpacing: true,
           scrub: 1.0,
@@ -143,6 +167,9 @@ export default function GallerySection() {
         }
       }
 
+      // Hold briefly so the final slide settles completely at full screen before unpinning
+      tl.to({}, { duration: 0.7 });
+
       const handleResize = () => {
         ScrollTrigger.refresh();
       };
@@ -174,7 +201,11 @@ export default function GallerySection() {
         Only the images and the "Multiverse Gallery" title. No character info or extra text.
       */}
       <div className="relative w-full h-full overflow-hidden">
-        {/* Floating Top Header: Only "MULTIVERSE GALLERY" */}
+        {/* Floating Top Header: Only "MULTIVERSE GALLERY" with contrast scrim for bright venue photos */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 left-0 right-0 h-44 z-40 bg-gradient-to-b from-[#080A09]/80 via-[#080A09]/30 to-transparent"
+        />
         <div className="absolute top-0 left-0 right-0 z-50 pointer-events-none pt-20 sm:pt-24 px-6 sm:px-10 md:px-14 flex items-center justify-between">
           <h2 className="text-2xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight text-[#F0EEE6] drop-shadow-[0_4px_25px_rgba(0,0,0,0.95)]">
             MULTIVERSE{" "}
@@ -189,7 +220,7 @@ export default function GallerySection() {
           Each slide is positioned absolutely across the full stage with escalating z-indices.
           Incoming slides enter vertically from the bottom (yPercent: 100 -> 0) and cover previous slides progressively.
         */}
-        <div className="relative w-full h-full overflow-hidden">
+        <div className="relative z-10 isolate w-full h-full overflow-hidden">
           {GALLERY_IMAGES.map((item, index) => (
             <div
               key={item.id}
@@ -215,7 +246,6 @@ export default function GallerySection() {
                   src={item.image}
                   alt={item.name}
                   fill
-                  priority={index === 0}
                   sizes="100vw"
                   className="object-cover object-center"
                 />

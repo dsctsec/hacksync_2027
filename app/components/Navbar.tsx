@@ -216,11 +216,11 @@ export default function Navbar() {
         <a
           href="#home"
           onClick={(e) => handleAnchorClick(e, "#home")}
-          aria-label="HackSync II, home"
+          aria-label="HackSync 3rd Edition, home"
           className="bp-plate pointer-events-auto h-10 px-3.5 sm:px-4 inline-flex items-center justify-center whitespace-nowrap"
         >
           <span className="font-display text-sm sm:text-base font-black uppercase tracking-[0.12em] text-[#F0EEE6]">
-            HACKSYNC <span className="text-[#A8C58B]">II</span>
+            HACKSYNC <span className="text-[#A8C58B]">III</span>
           </span>
         </a>
 
@@ -322,7 +322,7 @@ export default function Navbar() {
             <div className="flex flex-col justify-between gap-2">
               <div className="flex items-center justify-between">
                 <span className="text-lg sm:text-xl font-sans font-medium tracking-tight">
-                  HackSync 2.0
+                  HackSync · 3rd Edition
                 </span>
                 <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#A8C58B]">
                   GDG TSEC
@@ -344,35 +344,62 @@ export default function Navbar() {
                   Schedule
                 </span>
                 <span className="text-sm font-sans text-[#F0EEE6]">
-                  14th – 16th January 2026 • 24 Hours
+                  20th – 22nd January 2027 • 24 Hours
                 </span>
               </div>
-              <div className="flex items-center gap-5 text-xs font-mono uppercase tracking-[0.14em]">
-                <a
-                  href="mailto:dsctsec@gmail.com"
-                  tabIndex={menuOpen ? 0 : -1}
-                  className="text-[#C5C7BD] hover:text-[#A8C58B] transition-colors"
-                >
-                  Email
-                </a>
-                <a
-                  href="https://www.instagram.com/gdg_tsec"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  tabIndex={menuOpen ? 0 : -1}
-                  className="text-[#C5C7BD] hover:text-[#A8C58B] transition-colors"
-                >
-                  Instagram
-                </a>
-                <a
-                  href="https://www.linkedin.com/company/gdg-tsec/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  tabIndex={menuOpen ? 0 : -1}
-                  className="text-[#C5C7BD] hover:text-[#A8C58B] transition-colors"
-                >
-                  LinkedIn
-                </a>
+              <div className="flex flex-col gap-2">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-mono uppercase tracking-[0.12em]">
+                  <a
+                    href="mailto:dsctsec@gmail.com"
+                    tabIndex={menuOpen ? 0 : -1}
+                    className="text-[#C5C7BD] hover:text-[#A8C58B] transition-colors"
+                  >
+                    Email
+                  </a>
+                  <a
+                    href="https://www.instagram.com/gdg_tsec"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    tabIndex={menuOpen ? 0 : -1}
+                    className="text-[#C5C7BD] hover:text-[#A8C58B] transition-colors"
+                  >
+                    Instagram
+                  </a>
+                  <a
+                    href="https://www.linkedin.com/company/gdg-tsec/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    tabIndex={menuOpen ? 0 : -1}
+                    className="text-[#C5C7BD] hover:text-[#A8C58B] transition-colors"
+                  >
+                    LinkedIn
+                  </a>
+                  <a
+                    href="https://chat.whatsapp.com/BsLBWWGIAcz379C9BSRuIM"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    tabIndex={menuOpen ? 0 : -1}
+                    className="text-[#C5C7BD] hover:text-[#A8C58B] transition-colors"
+                  >
+                    WhatsApp
+                  </a>
+                </div>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono text-[#858B80]">
+                  <a
+                    href="tel:+917057525222"
+                    tabIndex={menuOpen ? 0 : -1}
+                    className="hover:text-[#A8C58B] transition-colors"
+                  >
+                    Mayank Heda: +91 70575 25222
+                  </a>
+                  <a
+                    href="tel:+919272112791"
+                    tabIndex={menuOpen ? 0 : -1}
+                    className="hover:text-[#A8C58B] transition-colors"
+                  >
+                    Rachit Sikchi: +91 92721 12791
+                  </a>
+                </div>
               </div>
             </div>
           </div>

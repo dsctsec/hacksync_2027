@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useEffect } from "react";
-import { Users, FolderKanban, MapPin, Trophy } from "lucide-react";
+import { Users, GraduationCap, MapPin } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -11,28 +11,22 @@ if (typeof window !== "undefined") {
 
 const STATS = [
   {
-    value: "500+",
-    label: "Registrations",
-    description: "Students from colleges across the country signed up.",
+    value: "1000+",
+    label: "Participants",
+    description: "Builders, designers, and engineers competing across editions.",
     icon: Users,
   },
   {
-    value: "45+",
-    label: "Projects built",
-    description: "Working prototypes built in 24 hours.",
-    icon: FolderKanban,
+    value: "60+",
+    label: "Colleges",
+    description: "Engineering institutions represented across the hackathon.",
+    icon: GraduationCap,
   },
   {
-    value: "5+",
+    value: "10+",
     label: "Cities",
-    description: "Teams came in from different cities.",
+    description: "Teams joining from major tech hubs across the country.",
     icon: MapPin,
-  },
-  {
-    value: "₹60K+",
-    label: "Prize pool",
-    description: "Cash prizes, tool credits and swag.",
-    icon: Trophy,
   },
 ];
 
@@ -215,17 +209,21 @@ export default function StatsSection() {
           1.60
         )
 
-        // PHASE D: Stats Content Reveal
-        // 3.25 -> 3.80: Stats Header emerges smoothly as inner circle covers viewport
+      // PHASE D: Stats Content Reveal
+      const statCards = cardsContainerRef.current
+        ? Array.from(cardsContainerRef.current.querySelectorAll<HTMLElement>(".portal-stat-card"))
+        : [];
+
+      // 3.25 -> 3.80: Stats Header emerges smoothly as inner circle covers viewport
+      tl.fromTo(
+        headerRef.current,
+        { opacity: 0, y: 30 },
+        { opacity: 1, y: 0, duration: 0.55, ease: "power2.out" },
+        3.25
+      )
+        // 3.45 -> 4.05: Stat Cards emerge with coordinated stagger
         .fromTo(
-          headerRef.current,
-          { opacity: 0, y: 30 },
-          { opacity: 1, y: 0, duration: 0.55, ease: "power2.out" },
-          3.25
-        )
-        // 3.45 -> 4.05: 4 Stat Cards emerge with coordinated stagger
-        .fromTo(
-          ".portal-stat-card",
+          statCards,
           { opacity: 0, y: 35, scale: 0.94 },
           {
             opacity: 1,
@@ -321,7 +319,7 @@ export default function StatsSection() {
           {/* Stats Content: Revealed seamlessly once the circle expands */}
           <div className="max-w-6xl w-full mx-auto relative z-10 flex flex-col justify-center my-auto">
             {/* Header */}
-            <div ref={headerRef} className="text-center mb-6 sm:mb-10 opacity-0">
+            <div ref={headerRef} className="text-center mb-6 sm:mb-10">
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight text-black mb-3">
                 By the numbers
               </h2>
@@ -331,17 +329,17 @@ export default function StatsSection() {
               </p>
             </div>
 
-            {/* 4 Stats Grid */}
+            {/* 3 Stats Grid */}
             <div
               ref={cardsContainerRef}
-              className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5"
+              className="grid grid-cols-1 sm:grid-cols-3 w-full gap-3 sm:gap-6 max-w-xs sm:max-w-4xl mx-auto"
             >
               {STATS.map((stat) => {
                 const Icon = stat.icon;
                 return (
                   <div
                     key={stat.label}
-                    className="portal-stat-card relative rounded-lg border border-black/25 bg-[#101510]/96 p-5 sm:p-7 text-center shadow-[0_8px_20px_rgba(0,0,0,0.3)] hover:bg-[#080A09] hover:border-[#789B63]/60 transition-colors duration-300 opacity-0"
+                    className="portal-stat-card relative rounded-lg border border-black/25 bg-[#101510]/96 p-4 sm:p-7 text-center shadow-[0_8px_20px_rgba(0,0,0,0.3)] hover:bg-[#080A09] hover:border-[#789B63]/60 transition-colors duration-300"
                   >
                     <Icon className="w-5 h-5 sm:w-6 sm:h-6 mx-auto mb-3 sm:mb-4 text-[#A8C58B]" />
 

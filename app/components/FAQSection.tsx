@@ -25,9 +25,9 @@ interface FAQItem {
 
 const FAQS: FAQItem[] = [
   {
-    question: "WHEN AND WHERE WILL 'HACKSYNC 2026' TAKE PLACE?",
+    question: "WHEN AND WHERE WILL 'HACKSYNC 2027' TAKE PLACE?",
     answer:
-      "HackSync 2.0 takes place from January 14th to 16th, 2026. The intensive 24-hour hackathon will be hosted at Thadomal Shahani Engineering College (TSEC), Bandra West, Mumbai, with full support for hybrid team collaboration.",
+      "HackSync (3rd Edition) takes place from 20th to 22nd January 2027 in hybrid mode — a 24-hour online round on 20–21 January, followed by the offline finale on 22 January at Thadomal Shahani Engineering College (TSEC), Bandra, Mumbai.",
     characterSrc: "/faq/optimized/dr-doom.webp",
     characterW: 298,
     characterH: 420,
@@ -37,7 +37,7 @@ const FAQS: FAQItem[] = [
   {
     question: "CAN WE FORM INTER-COLLEGE TEAMS?",
     answer:
-      "Yes, absolutely! We strongly encourage inter-college collaboration. You are free to form teams with students from different institutions, academic branches, and graduation years.",
+      "Yes, absolutely! Open to all Engineering Students across institutions, academic branches, and graduation years — we strongly encourage inter-college collaboration.",
     characterSrc: "/faq/optimized/thor.webp",
     characterW: 328,
     characterH: 420,
@@ -52,7 +52,7 @@ const FAQS: FAQItem[] = [
   {
     question: "WHAT IS THE TEAM SIZE LIMIT?",
     answer:
-      "Teams can consist of 2 to 4 members. Solo hacking is not permitted in order to encourage balanced cross-functional collaboration between frontend, backend, AI, and design specialists.",
+      "Teams must consist of 3 to 4 students / members. Solo hacking is not permitted in order to encourage balanced cross-functional collaboration across frontend, backend, AI/ML, and blockchain.",
     characterSrc: "/faq/optimized/captain-america.webp",
     characterW: 300,
     characterH: 420,
@@ -63,7 +63,7 @@ const FAQS: FAQItem[] = [
   {
     question: "WILL THERE BE PRIZES?",
     answer:
-      "Yes! A total bounty pool of ₹60,000+ will be awarded, featuring ₹15,000 for each domain winner, ₹5,000 for runners-up in each track, along with partner bounties, sponsored API credits, and certificates.",
+      "Yes! The official prize pool is to be announced soon, and will be awarded alongside partner bounties, sponsored API credits, and certificates.",
     characterSrc: "/faq/optimized/loki.webp",
     characterW: 299,
     characterH: 420,
@@ -71,9 +71,9 @@ const FAQS: FAQItem[] = [
     runePaths: ["M18 6 L18 30", "M18 17 L9 8", "M18 17 L27 8"],
   },
   {
-    question: "IS SELECTION BASED ON RESUME?",
+    question: "WHO IS ELIGIBLE & HOW ARE TEAMS SELECTED?",
     answer:
-      "Selection is based on a holistic review of your Devfolio application, public GitHub repositories, past projects, and enthusiasm. We look for passionate builders who love shipping software.",
+      "Open to all Engineering Students. Applicants are shortlisted through interviews where the top 50 teams earn a place in the 24-hour online hackathon, and internal judging advances the top 15 finalists to the offline finale.",
     characterSrc: "/faq/optimized/dr-strange.webp",
     characterW: 369,
     characterH: 420,

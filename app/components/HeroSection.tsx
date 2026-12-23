@@ -746,7 +746,7 @@ export default function HeroSection() {
           <div className="w-full md:max-w-[30vw] min-w-[270px] flex flex-col items-start text-left">
             {/* Eyebrow */}
             <p className="font-mono text-xs tracking-[0.22em] text-[#D4D6CE] mb-3 sm:mb-4">
-              HACKSYNC / 2.0
+              HACKSYNC / 3RD EDITION
             </p>
 
             {/* Stacked 3-Line Headline in Russo One */}
@@ -768,7 +768,7 @@ export default function HeroSection() {
 
             {/* Body (desktop tucked in top-left free zone <=28ch; stays above left gauntlet on mobile too) */}
             <p className="hidden md:block font-sans text-sm lg:text-base text-[#D4D6CE] max-w-[28ch] leading-relaxed mb-7">
-              A 24-hour hackathon for builders working across AI, Web, Blockchain and Open Innovation.
+              A 24-hour hybrid hackathon for builders working across Web, AI/ML and Blockchain.
             </p>
 
             {/* Desktop Action Row */}
@@ -810,7 +810,7 @@ export default function HeroSection() {
             aria-hidden="true"
             className="hidden lg:flex items-center justify-center px-3 py-1.5 border-2 border-[#080A09] bg-[#EFECE2] text-[#080A09] shadow-[3px_3px_0px_#080A09] font-mono text-xs font-bold tracking-wider"
           >
-            No. 2
+            No. 3
           </div>
         </div>
 
@@ -819,7 +819,7 @@ export default function HeroSection() {
           {/* Mobile Buttons & Body stacked cleanly at bottom */}
           <div className="flex md:hidden flex-col gap-3 pointer-events-auto">
             <p className="font-sans text-sm text-[#D4D6CE] max-w-[28ch] leading-snug">
-              A 24-hour hackathon for builders working across AI, Web, Blockchain and Open Innovation.
+              A 24-hour hybrid hackathon for builders working across Web, AI/ML and Blockchain.
             </p>
             <div className="flex flex-wrap items-center gap-5">
               <a
@@ -853,7 +853,7 @@ export default function HeroSection() {
               className="inline-block px-3.5 py-1.5 sm:px-4 sm:py-2 bg-[#EFECE2] text-[#0B0D0C] border-2 border-[#0B0D0C] shadow-[4px_4px_0px_#0B0D0C] -rotate-1"
             >
               <span className={`${russoOne.className} text-[11px] sm:text-xs md:text-sm tracking-wide`}>
-                14TH - 16TH JANUARY 2026 · TSEC, MUMBAI
+                20TH - 22ND JANUARY 2027 · TSEC, MUMBAI
               </span>
             </div>
           </div>

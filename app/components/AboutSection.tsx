@@ -41,7 +41,7 @@ export default function AboutSection() {
 
           <div className="max-w-3xl mx-auto text-center">
             <span className="font-mono text-xs uppercase tracking-[0.3em] text-[#A8C58B]/90 block mb-2">
-              GDG-TSEC 2026 INITIATIVE
+              GDG-TSEC 2027 INITIATIVE · 3RD EDITION
             </span>
 
             <h3 className="font-display text-3xl sm:text-5xl font-black uppercase tracking-tight leading-[0.98] text-[#F0EEE6] mb-5">
@@ -50,16 +50,17 @@ export default function AboutSection() {
             </h3>
 
             <p className="font-sans text-[#C5C7BD] text-sm sm:text-base leading-relaxed font-light mb-8 max-w-2xl mx-auto">
-              HackSync 2.0 is an elite 24-hour hackathon hosted by{" "}
+              HackSync (3rd Edition) is a 24-hour hybrid hackathon hosted by{" "}
               <strong className="text-[#F0EEE6] font-medium">GDG TSEC</strong> at
-              Thadomal Shahani Engineering College, Bandra, Mumbai. We challenge daring
-              developers, designers, and engineers to forge high-impact systems across
-              AI, Web3, and Distributed Architectures under relentless pressure.
+              Thadomal Shahani Engineering College, Bandra, Mumbai. Open to all
+              Engineering Students in teams of 3–4, builders innovate across Web,
+              AI/ML, and Blockchain—from the 24-hour online round to the top 15
+              offline finale.
             </p>
 
             <div className="inline-flex items-center gap-3 px-5 py-2 rounded-xl border border-[#789B63]/30 bg-[#080A09]/70 font-mono text-xs sm:text-sm text-[#C5C7BD]">
               <Code className="w-4 h-4 text-[#A8C58B]" />
-              <span>24 Hours Intensive Hackathon • 14th – 16th January 2026</span>
+              <span>24 Hours Hybrid Hackathon • 20th – 22nd January 2027</span>
             </div>
           </div>
         </div>
@@ -71,8 +72,8 @@ export default function AboutSection() {
             <div className="w-14 h-14 mx-auto mb-4 rounded-2xl border border-[#789B63]/40 bg-[#19231C]/80 flex items-center justify-center shadow-[0_0_20px_rgba(120,155,99,0.2)] group-hover:scale-110 transition-transform">
               <Trophy className="w-7 h-7 text-[#A8C58B]" />
             </div>
-            <h4 className="text-3xl sm:text-4xl font-black font-mono text-[#F0EEE6] mb-2">
-              ₹15,000 <span className="text-[#A8C58B]">BOUNTY</span>
+            <h4 className="text-2xl sm:text-3xl font-black font-mono text-[#F0EEE6] mb-2">
+              TO BE <span className="text-[#A8C58B]">ANNOUNCED</span>
             </h4>
             <p className="font-mono text-xs uppercase tracking-widest text-[#A8C58B] font-semibold mb-3">
               Winner — Each Domain
@@ -87,8 +88,8 @@ export default function AboutSection() {
             <div className="w-14 h-14 mx-auto mb-4 rounded-2xl border border-[#789B63]/30 bg-[#101510]/80 flex items-center justify-center shadow-[0_0_15px_rgba(120,155,99,0.15)] group-hover:scale-110 transition-transform">
               <Award className="w-7 h-7 text-[#C3D5A4]" />
             </div>
-            <h4 className="text-3xl sm:text-4xl font-black font-mono text-[#F0EEE6] mb-2">
-              ₹5,000 <span className="text-[#C3D5A4]">BOUNTY</span>
+            <h4 className="text-2xl sm:text-3xl font-black font-mono text-[#F0EEE6] mb-2">
+              TO BE <span className="text-[#C3D5A4]">ANNOUNCED</span>
             </h4>
             <p className="font-mono text-xs uppercase tracking-widest text-[#C3D5A4] font-semibold mb-3">
               Runner Up — Each Domain
@@ -108,10 +109,10 @@ export default function AboutSection() {
             <Zap className="w-6 h-6 text-[#A8C58B] animate-pulse" />
             <div className="text-left">
               <span className="text-[10px] font-mono tracking-[0.25em] uppercase text-[#B99A60] block">
-                CUMULATIVE REWARD POOL
+                PRIZE POOL
               </span>
-              <span className="text-2xl sm:text-3xl font-black font-mono tabular-nums text-[#F0EEE6]">
-                TOTAL: <span className="text-[#D4BE8A]">₹60,000+</span>
+              <span className="text-2xl sm:text-3xl font-black font-mono text-[#F0EEE6]">
+                TO BE <span className="text-[#D4BE8A]">ANNOUNCED</span>
               </span>
             </div>
           </div>

@@ -18,12 +18,12 @@ export default function Footer() {
             <div className="flex items-center gap-2 mb-3">
               <span className="text-xs font-mono uppercase tracking-[0.3em] text-[#A8C58B] flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#A8C58B] animate-pulse" />
-                HackSync <span className="text-[#A8C58B] font-bold">II</span>
+                HackSync <span className="text-[#A8C58B] font-bold">· 3rd Edition</span>
               </span>
             </div>
 
             <h3 className="text-3xl md:text-4xl lg:text-5xl font-black tracking-wider uppercase text-[#F0EEE6] drop-shadow-[0_0_25px_rgba(120,155,99,0.25)] mb-3">
-              HackSync <span className="text-[#A8C58B]">2.0</span>
+              HackSync <span className="text-[#A8C58B]">3.0</span>
             </h3>
 
             <p className="text-[#C5C7BD] text-sm md:text-base leading-relaxed mb-6 max-w-md">
@@ -176,6 +176,22 @@ export default function Footer() {
                   </a>
                 </li>
               ))}
+              <li>
+                <a
+                  href="tel:+917057525222"
+                  className="text-[#858B80] hover:text-[#A8C58B] transition-colors text-xs"
+                >
+                  Mayank Heda: +91 70575 25222
+                </a>
+              </li>
+              <li>
+                <a
+                  href="tel:+919272112791"
+                  className="text-[#858B80] hover:text-[#A8C58B] transition-colors text-xs"
+                >
+                  Rachit Sikchi: +91 92721 12791
+                </a>
+              </li>
             </ul>
           </div>
         </div>
@@ -229,13 +245,13 @@ export default function Footer() {
               GDG TSEC
             </span>
             <span className="text-[#789B63]/60">•</span>
-            <span>© 2026 HackSync 2.0. All rights reserved.</span>
+            <span>© 2027 HackSync (3rd Edition). All rights reserved.</span>
           </div>
 
           <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2 text-[#596157] text-[11px] tracking-widest uppercase">
             <span>Hero artwork: ZENLESSACE</span>
             <span className="text-[#789B63]/40">•</span>
-            <span>Designed for HackSync 2.0</span>
+            <span>Designed for HackSync 3rd Edition</span>
           </div>
         </div>
       </div>

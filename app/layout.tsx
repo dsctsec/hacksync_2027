@@ -4,8 +4,8 @@ import ParticleBackground from "./components/ParticleBackground";
 import SmoothScroll from "./components/SmoothScroll";
 
 export const metadata: Metadata = {
-  title: "HackSync 2.0 | The Doomsday Protocol",
-  description: "HackSync 2.0 - Uniting Coders, Igniting Innovation. A 24-hour hackathon organized by GDG TSEC, Thadomal Shahani Engineering College, Bandra, Mumbai.",
+  title: "HackSync | 3rd Edition",
+  description: "HackSync (3rd Edition) - Uniting Coders, Igniting Innovation. A 24-hour hybrid hackathon organized by GDG TSEC, Thadomal Shahani Engineering College, Bandra, Mumbai.",
 };
 
 export default function RootLayout({
